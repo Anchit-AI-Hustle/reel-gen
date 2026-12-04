@@ -47,12 +47,12 @@ npm ci
 npm run typecheck
 npm test
 npm run build
-if [ "$preview" -eq 1 ]; then
-  # Do not promote to production from this script: auth, R2 and real-media E2E must pass first.
-  vercel --yes
-fi
 if [ "$r2_ok" -eq 0 ]; then
   echo "BLOCKED: R2 is not available. Application upload/export integration cannot be certified." >&2
   exit 3
+fi
+if [ "$preview" -eq 1 ]; then
+  # Do not promote to production from this script: auth, R2 and real-media E2E must pass first.
+  vercel --yes
 fi
 echo "Preflight and local build passed. Full authenticated media E2E and production checks are still required."
