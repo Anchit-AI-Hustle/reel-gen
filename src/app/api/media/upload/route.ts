@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { getHostedUploadBlock } from '@/lib/media/upload-availability';
 import {
   appendActivity,
   getDataDir,
@@ -13,6 +14,9 @@ import { generateThumbnail, probeMediaFile } from '@/lib/render/ffmpeg-worker';
 import type { MediaAssetRecord } from '@/types/reel-gen';
 
 export async function POST(request: Request) {
+  const unavailable = getHostedUploadBlock();
+  if (unavailable) return NextResponse.json(unavailable, { status: 503 });
+
   try {
     const formData = await request.formData();
     const files = formData.getAll('files') as File[];
@@ -107,7 +111,8 @@ export async function POST(request: Request) {
       assets: uploaded,
       deduplicatedCount,
     });
-  } catch (err: any) {
-    return NextResponse.json({ error: err?.message || 'Upload failed' }, { status: 500 });
+  } catch (err) {
+    console.error('Upload failed', err);
+    return NextResponse.json({ error: 'Upload failed. Please try again.' }, { status: 500 });
   }
 }

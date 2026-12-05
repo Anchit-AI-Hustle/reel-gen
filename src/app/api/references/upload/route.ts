@@ -2,12 +2,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { getHostedUploadBlock } from '@/lib/media/upload-availability';
 import { getDataDir } from '@/lib/db/cloudflare-store';
 import { inferReferenceRoleFromPrompt } from '@/lib/nlp/constraint-parser';
 import { validateReferenceImage } from '@/lib/vision/reference-matcher';
 import type { ReferenceAsset, ReferenceRoleType } from '@/types/reel-gen';
 
 export async function POST(request: Request) {
+  const unavailable = getHostedUploadBlock();
+  if (unavailable) return NextResponse.json(unavailable, { status: 503 });
+
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
@@ -64,7 +68,8 @@ export async function POST(request: Request) {
     };
 
     return NextResponse.json({ reference: asset });
-  } catch (err: any) {
-    return NextResponse.json({ error: err?.message || 'Reference image upload failed' }, { status: 500 });
+  } catch (err) {
+    console.error('Reference image upload failed', err);
+    return NextResponse.json({ error: 'Reference image upload failed. Please try again.' }, { status: 500 });
   }
 }
