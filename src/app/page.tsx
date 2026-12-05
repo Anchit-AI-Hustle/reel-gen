@@ -1,5 +1,7 @@
 'use client';
 
+import { isFootageReceipt, isReferenceReceipt, readUploadResponse } from '@/lib/media/upload-client';
+
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -147,10 +149,9 @@ export default function CreatePage() {
         form.append('relativePaths', (f as any).webkitRelativePath || f.name);
       }
       const res = await fetch('/api/media/upload', { method: 'POST', body: form });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Upload failed');
+      const data = await readUploadResponse(res, 'Could not upload files', isFootageReceipt);
 
-      const newAssets: MediaAssetRecord[] = data.assets || [];
+      const newAssets = data.assets;
       setMedia((prev) => {
         const map = new Map(prev.map((m) => [m.id, m]));
         for (const a of newAssets) map.set(a.id, a);
@@ -183,12 +184,13 @@ export default function CreatePage() {
       form.append('file', f);
       form.append('prompt', brief);
       form.append('consentConfirmed', String(consentConfirmed));
-      const res = await fetch('/api/references/upload', { method: 'POST', body: form });
-      const data = await res.json();
-      if (res.ok && data.reference) {
+      try {
+        const res = await fetch('/api/references/upload', { method: 'POST', body: form });
+        const data = await readUploadResponse(res, `Could not process reference ${f.name}`, isReferenceReceipt);
         setReferences((prev) => [...prev, data.reference]);
-      } else {
-        setErrorMsg(data.error || `Failed to process reference ${f.name}`);
+      } catch (error) {
+        setErrorMsg(error instanceof Error ? error.message : `Could not process reference ${f.name}.`);
+        return;
       }
     }
   };
@@ -233,14 +235,16 @@ export default function CreatePage() {
     form.append('prompt', brief);
     if (target) form.append('role', target.role);
     form.append('consentConfirmed', String(consentConfirmed));
-    const res = await fetch('/api/references/upload', { method: 'POST', body: form });
-    const data = await res.json();
-    if (res.ok && data.reference) {
+    setErrorMsg(null);
+    try {
+      const res = await fetch('/api/references/upload', { method: 'POST', body: form });
+      const data = await readUploadResponse(res, `Could not replace reference ${f.name}`, isReferenceReceipt);
       setReferences((prev) => prev.map((r) => (r.id === replacingRefId ? data.reference : r)));
-    } else {
-      setErrorMsg(data.error || `Failed to replace reference ${f.name}`);
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : `Could not replace reference ${f.name}.`);
+    } finally {
+      setReplacingRefId(null);
     }
-    setReplacingRefId(null);
   };
 
   const handleCancelGenerate = () => {
@@ -582,7 +586,7 @@ export default function CreatePage() {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => handleReplaceReference(e.target.files)}
+                  onChange={(e) => { void handleReplaceReference(e.currentTarget.files); e.currentTarget.value = ''; }}
                 />
               </div>
 
@@ -727,7 +731,7 @@ export default function CreatePage() {
             </div>
 
             {errorMsg && (
-              <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200 flex items-start gap-2">
+              <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200 flex items-start gap-2">
                 <XCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
                 <span>{errorMsg}</span>
               </div>

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Film, Search, Upload, FolderOpen, Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
+import { isFootageReceipt, readUploadResponse } from '@/lib/media/upload-client';
 import type { MediaAssetRecord, MediaKind } from '@/types/reel-gen';
 
 export default function MediaLibraryPage() {
@@ -10,6 +11,7 @@ export default function MediaLibraryPage() {
   const [search, setSearch] = useState('');
   const [kindFilter, setKindFilter] = useState<'all' | MediaKind>('all');
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [previewItem, setPreviewItem] = useState<MediaAssetRecord | null>(null);
   const [sortBy, setSortBy] = useState<'newest' | 'name' | 'size'>('newest');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -31,14 +33,18 @@ export default function MediaLibraryPage() {
   const handleUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setUploading(true);
+    setUploadError(null);
     try {
       const form = new FormData();
       for (const f of Array.from(files)) {
         form.append('files', f);
         form.append('relativePaths', (f as any).webkitRelativePath || f.name);
       }
-      await fetch('/api/media/upload', { method: 'POST', body: form });
+      const response = await fetch('/api/media/upload', { method: 'POST', body: form });
+      await readUploadResponse(response, 'Could not upload files', isFootageReceipt);
       loadMedia();
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Could not upload files.');
     } finally {
       setUploading(false);
     }
@@ -106,7 +112,7 @@ export default function MediaLibraryPage() {
           >
             Connect Drive
           </Link>
-          <input ref={fileRef} type="file" multiple className="hidden" onChange={(e) => handleUpload(e.target.files)} />
+          <input ref={fileRef} type="file" multiple className="hidden" onChange={(e) => { void handleUpload(e.currentTarget.files); e.currentTarget.value = ''; }} />
           <input
             ref={folderRef}
             type="file"
@@ -114,10 +120,17 @@ export default function MediaLibraryPage() {
             // @ts-expect-error webkitdirectory is standard in modern browsers
             webkitdirectory=""
             className="hidden"
-            onChange={(e) => handleUpload(e.target.files)}
+            onChange={(e) => { void handleUpload(e.currentTarget.files); e.currentTarget.value = ''; }}
           />
         </div>
       </div>
+
+      {uploadError && (
+        <p role="alert" className="flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-100">
+          <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+          {uploadError}
+        </p>
+      )}
 
       {/* Search, Sort & Filters */}
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#303441] bg-[#171A23] p-4">
