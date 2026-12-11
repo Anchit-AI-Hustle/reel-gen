@@ -8,6 +8,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 
 interface D1PreparedLike {
   bind: (...values: unknown[]) => D1PreparedLike;
@@ -39,10 +40,7 @@ export async function getD1(): Promise<D1Like | null> {
   }
 
   try {
-    const mod = (await import('@opennextjs/cloudflare')) as unknown as {
-      getCloudflareContext: (opts?: { async?: boolean }) => Promise<{ env?: { DB?: unknown } }> | { env?: { DB?: unknown } };
-    };
-    const ctx = await mod.getCloudflareContext({ async: true });
+    const ctx = (await getCloudflareContext({ async: true })) as { env?: { DB?: unknown } } | undefined;
     const binding = ctx?.env?.DB;
     if (looksLikeD1(binding)) {
       cachedBinding = binding;
@@ -52,8 +50,11 @@ export async function getD1(): Promise<D1Like | null> {
     // Not running on Cloudflare (local dev, unit tests, build step).
   }
 
-  cachedBinding = null;
-  return cachedBinding;
+  // Deliberately not cached: a null here usually means the Cloudflare context was
+  // not ready yet (it can be undefined during a cold start right after a deploy).
+  // Caching that would pin the isolate to the filesystem fallback for its whole
+  // life and 500 every request it serves, so only a positive binding is remembered.
+  return null;
 }
 
 export async function hasDurableStore(): Promise<boolean> {
