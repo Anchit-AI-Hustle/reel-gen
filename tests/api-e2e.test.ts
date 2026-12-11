@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -31,6 +32,8 @@ import type { MediaAssetRecord, ReferenceAsset } from '../src/types/reel-gen.ts'
 
 test('Integration: Auth + Intake + Shoot Inference + Fail-closed Identity + Real MP4 + FFprobe + Copilot + Mock Worker R2', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'reelgen-fullstack-e2e-'));
+  const previousSecret = process.env.BETTER_AUTH_SECRET;
+  process.env.BETTER_AUTH_SECRET = randomBytes(32).toString('hex');
   try {
     // 1. Auth: scrypt hashing, AES-256-GCM encryption, signed session token, workspace isolation
     const pwHash = hashPassword('ReelGen-QA-2026!');
@@ -41,6 +44,12 @@ test('Integration: Auth + Intake + Shoot Inference + Fail-closed Identity + Real
     const tok = createSignedSessionToken({ userId: 'u_qa', workspaceId: 'ws_qa', email: 'qa@reelgen.local' });
     const verified = verifySignedSessionToken(tok);
     assert.ok(verified && verified.workspaceId === 'ws_qa');
+    const testSecret = process.env.BETTER_AUTH_SECRET;
+    delete process.env.BETTER_AUTH_SECRET;
+    assert.throws(() => createSignedSessionToken({ userId: 'u_qa', workspaceId: 'ws_qa', email: 'qa@reelgen.local' }), /BETTER_AUTH_SECRET is not set/);
+    assert.equal(verifySignedSessionToken(tok), null);
+    process.env.BETTER_AUTH_SECRET = testSecret;
+    assert.equal(verifySignedSessionToken(tok)?.workspaceId, 'ws_qa');
     assert.throws(() => assertWorkspaceOwnership('ws_a', 'ws_b'), /Forbidden/);
 
     // 2. Universal intake, archive guard, and shoot metadata inference
@@ -237,6 +246,8 @@ test('Integration: Auth + Intake + Shoot Inference + Fail-closed Identity + Real
     const returnedBytes = Buffer.from(await getRes.arrayBuffer());
     assert.equal(returnedBytes.byteLength, mp4Bytes.byteLength);
   } finally {
+    if (previousSecret === undefined) delete process.env.BETTER_AUTH_SECRET;
+    else process.env.BETTER_AUTH_SECRET = previousSecret;
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
