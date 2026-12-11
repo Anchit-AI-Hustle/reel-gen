@@ -46,8 +46,21 @@ export function decryptSensitivePayload(ciphertext: string): string {
   return decrypted.toString('utf8');
 }
 
+/**
+ * Session signing key. There is deliberately no fallback: a repo-visible default
+ * would let anyone who can read this file mint a session for any account, so a
+ * missing BETTER_AUTH_SECRET must fail closed instead of silently signing.
+ */
+function sessionSecret(): string {
+  const secret = process.env.BETTER_AUTH_SECRET;
+  if (!secret) {
+    throw new Error('BETTER_AUTH_SECRET is not set; refusing to sign sessions with a fallback secret.');
+  }
+  return secret;
+}
+
 export function createSignedSessionToken(payload: { userId: string; workspaceId: string; email: string }): string {
-  const secret = process.env.BETTER_AUTH_SECRET || 'reel-gen-local-session-secret';
+  const secret = sessionSecret();
   const body = Buffer.from(
     JSON.stringify({
       ...payload,
@@ -62,7 +75,13 @@ export function createSignedSessionToken(payload: { userId: string; workspaceId:
 export function verifySignedSessionToken(
   token: string
 ): { userId: string; workspaceId: string; email: string } | null {
-  const secret = process.env.BETTER_AUTH_SECRET || 'reel-gen-local-session-secret';
+  let secret: string;
+  try {
+    secret = sessionSecret();
+  } catch {
+    // No secret configured: treat every token as invalid rather than accepting one.
+    return null;
+  }
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [body, sig] = parts;
