@@ -37,3 +37,48 @@ Visit https://dash.cloudflare.com/?to=/:account/r2/overview and review R2 activa
 
 ## Cost restrictions
 Use only free-tier/open-source components and stop at any billing or paid-service activation boundary. Cloudflare R2 free allowance is not the same as guaranteed zero cost.
+
+## Update (11 Dec 2026): D1-backed state, Google sign-in and Drive
+
+- Workspace state, accounts and cloud-drive connections are now stored in Cloudflare D1 (`reel-gen-db`, table `json_docs`) through `src/lib/db/docs.ts`. The filesystem store was the reason `/api/state` returned 500 on Workers.
+- The app deploys from this repo with `npx opennextjs-cloudflare build && npx wrangler deploy`; `wrangler.jsonc` declares the D1 binding, `nodejs_compat` and the assets binding. The previous root `wrangler.toml` (the read-only `reel-gen-api` stub) is now `wrangler.api.toml`.
+- Google sign-in and Drive connection share one OAuth consent: `GET /api/auth/google/start` and `/api/auth/google/callback` create the session and save the Drive connection; `GET /api/cloud/google/files` lists Drive files and refreshes the access token.
+- Required Worker secrets: `GOOGLE_CLIENT_SECRET`, `AUTH_SECRET`, `ENCRYPTION_KEY`. `GOOGLE_CLIENT_ID` and `APP_URL` are plain vars in `wrangler.jsonc`.
+- R2 is still not enabled, so media uploads and MP4 renders remain blocked; sign-in, Drive connection and Drive file listing do not depend on R2.
+
+## 11 Dec, later: adding files from a connected drive
+
+Reported: adding files from a connected drive did not work. Reproduced on the live
+domain with a throwaway account.
+
+- `POST /api/media/upload` returned 500. The handler writes to the local filesystem and
+  runs ffprobe, neither of which exists on Workers. It now returns 503 with a plain
+  message telling the user to add footage from a connected drive instead.
+- The Drives page only listed files and the Create page's "Paste cloud link" box had no
+  action behind it, so there was no way to bring a drive file into a project at all.
+
+Fix (references, not copies, so no storage is needed):
+
+- `POST /api/media/import-drive` lists a Drive folder with the refreshed token and adds
+  each file as a workspace media asset carrying the Drive file id, name, mime type,
+  folder id and web link. Nothing is copied.
+- `GET /api/media/drive-file/[assetId]` streams a referenced file from Drive on demand,
+  with Range support, so preview and playback work without local storage.
+- Create page: "Add files from this folder" button beside the link box; added files land
+  in the footage strip and are selected like uploads.
+- `src/lib/cloud/google-token.ts` holds the shared access-token refresh.
+
+Still open: rendering needs the bytes in the renderer, and there is no storage for
+rendered output, so generation from these references fails until R2 is enabled.
+
+## 11 Dec: session signing secret
+
+`src/lib/auth.ts` signs the session cookie with `BETTER_AUTH_SECRET` and falls back
+to the literal `reel-gen-local-session-secret` when it is unset. With the fallback
+live, anyone reading this repo could mint a cookie for any user id; that was
+confirmed against the deployed app. `BETTER_AUTH_SECRET` is now set as a Worker
+secret, so the fallback no longer validates, and Google sign-in was re-run end to
+end to confirm sessions still work.
+
+Follow-up worth doing in code: drop the fallback so a missing secret fails closed
+instead of silently using a public string.

@@ -10,6 +10,7 @@ import type {
   SourceConnectionRecord,
 } from '@/types/reel-gen';
 import { createWorkspaceClaimSignature } from '@/cloudflare/auth';
+import { hasDurableStore, readDoc, writeDoc } from '@/lib/db/docs';
 
 export interface WorkspaceStoreState {
   workspaceId: string;
@@ -59,7 +60,20 @@ export function validateCloudflareWorkerUrl(urlString: string): { valid: boolean
   }
 }
 
-export function getDatabaseStatus(): CloudflareStatusInfo {
+export async function getDatabaseStatus(): Promise<CloudflareStatusInfo> {
+  if (await hasDurableStore()) {
+    return {
+      mode: 'cloudflare_d1_r2_connected',
+      configured: true,
+      provider: 'Cloudflare D1 + Workers + R2',
+      workerApiUrl: null,
+      d1DatabaseName: 'reel-gen-db',
+      r2BucketName: process.env.CLOUDFLARE_R2_BUCKET || 'reel-gen-media',
+      detail:
+        'Workspace state, accounts and drive connections are stored in Cloudflare D1 (reel-gen-db). Media files still need R2 before uploads and renders can be served.',
+    };
+  }
+
   const apiUrl = process.env.CLOUDFLARE_DB_API_URL || '';
   const apiToken = process.env.CLOUDFLARE_DB_API_TOKEN || '';
   const r2Bucket = process.env.CLOUDFLARE_R2_BUCKET || 'reel-gen-media';
@@ -108,7 +122,7 @@ export async function callCloudflareWorker(params: {
   actorId?: string;
   body?: unknown;
 }): Promise<Response | null> {
-  const status = getDatabaseStatus();
+  const status = await getDatabaseStatus();
   if (!status.configured || !status.workerApiUrl) return null;
 
   const token = process.env.CLOUDFLARE_DB_API_TOKEN!;
@@ -147,9 +161,9 @@ export function getDataDir(): string {
   return base;
 }
 
-function getStateFilePath(workspaceId: string): string {
+function stateDocKey(workspaceId: string): string {
   const safeId = workspaceId.replace(/[^a-zA-Z0-9_-]/g, '_');
-  return path.join(getDataDir(), `workspace_${safeId}.json`);
+  return `workspace:${safeId}`;
 }
 
 function createInitialState(workspaceId: string): WorkspaceStoreState {
@@ -171,28 +185,18 @@ function createInitialState(workspaceId: string): WorkspaceStoreState {
   };
 }
 
-export function readWorkspaceState(workspaceId = 'default-workspace'): WorkspaceStoreState {
-  const filePath = getStateFilePath(workspaceId);
-  if (!fs.existsSync(filePath)) {
+export async function readWorkspaceState(workspaceId = 'default-workspace'): Promise<WorkspaceStoreState> {
+  const stored = await readDoc<WorkspaceStoreState>(stateDocKey(workspaceId));
+  if (!stored) {
     const initial = createInitialState(workspaceId);
-    writeWorkspaceState(initial);
+    await writeWorkspaceState(initial);
     return initial;
   }
-  try {
-    const raw = fs.readFileSync(filePath, 'utf8');
-    return JSON.parse(raw) as WorkspaceStoreState;
-  } catch {
-    const initial = createInitialState(workspaceId);
-    writeWorkspaceState(initial);
-    return initial;
-  }
+  return { ...createInitialState(workspaceId), ...stored };
 }
 
-export function writeWorkspaceState(state: WorkspaceStoreState): void {
-  const filePath = getStateFilePath(state.workspaceId);
-  const tmpPath = `${filePath}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(state, null, 2), 'utf8');
-  fs.renameSync(tmpPath, filePath);
+export async function writeWorkspaceState(state: WorkspaceStoreState): Promise<void> {
+  await writeDoc(stateDocKey(state.workspaceId), state);
 }
 
 export function appendActivity(

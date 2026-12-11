@@ -177,6 +177,11 @@ export interface MediaAssetRecord {
   previewUrl: string;
   thumbnailUrl: string | null;
   sourceProvider: string;
+  /** Set when the asset is a reference into the user's own cloud drive, not a stored copy. */
+  driveFileId?: string | null;
+  driveProvider?: string | null;
+  driveFolderPath?: string | null;
+  webViewLink?: string | null;
   captureTimestamp: string | null;
   cameraLabel: string | null;
   locationLabel: string | null;

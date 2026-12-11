@@ -74,6 +74,7 @@ export default function CreatePage() {
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
+  const [importingDrive, setImportingDrive] = useState(false);
   const [generating, setGenerating] = useState(false);
   
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -134,6 +135,57 @@ export default function CreatePage() {
       // ignore
     }
   }, [brief, cloudLinksText, durationSec, aspectRatio]);
+
+  const handleImportDrive = useCallback(async () => {
+    const link = cloudLinksText
+      .split(/\s+/)
+      .map((v) => v.trim())
+      .find((v) => v.length > 0);
+    if (!link) {
+      setErrorMsg('Paste a Drive folder link first.');
+      return;
+    }
+    setImportingDrive(true);
+    setErrorMsg(null);
+    setUploadStatus('Reading the Drive folder…');
+    try {
+      const res = await fetch('/api/media/import-drive', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ folderUrl: link }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        added?: number;
+        skipped?: number;
+        assets?: MediaAssetRecord[];
+      };
+      if (!res.ok) {
+        setUploadStatus(null);
+        setErrorMsg(data.error || 'Could not add files from that Drive folder.');
+        return;
+      }
+      const assets = data.assets || [];
+      setMedia((prev) => {
+        const map = new Map(prev.map((m) => [m.id, m]));
+        for (const a of assets) map.set(a.id, a);
+        return Array.from(map.values());
+      });
+      setSelectedAssetIds((prev) => {
+        const next = new Set(prev);
+        for (const a of assets) if (a.kind === 'video' && a.decodable) next.add(a.id);
+        return Array.from(next);
+      });
+      setUploadStatus(
+        `Added ${data.added ?? 0} file(s) from Drive${data.skipped ? `, ${data.skipped} already added` : ''}.`
+      );
+    } catch {
+      setUploadStatus(null);
+      setErrorMsg('Could not reach Drive. Try again.');
+    } finally {
+      setImportingDrive(false);
+    }
+  }, [cloudLinksText]);
 
   const handleUploadFiles = useCallback(async (fileList: FileList | File[]) => {
     const arr = Array.from(fileList);
@@ -461,8 +513,17 @@ export default function CreatePage() {
                   placeholder="Paste Google Drive, OneDrive, Dropbox, or other supported folder links — one per line."
                   className="w-full rounded-lg border border-[#3B4052] bg-[#0B0D12] px-3 py-2 text-xs text-[#F5F5F8] placeholder:text-[#6E778C] focus:border-[#9A83FF] focus:outline-none"
                 />
+                <button
+                  type="button"
+                  onClick={() => void handleImportDrive()}
+                  disabled={importingDrive || !cloudLinksText.trim()}
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#3B4052] bg-[#1B1F2A] px-3 py-1.5 text-xs font-medium text-[#E6E1FF] hover:border-[#9A83FF] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {importingDrive ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                  {importingDrive ? 'Adding files…' : 'Add files from this folder'}
+                </button>
                 <div className="flex items-center justify-between text-[11px] text-[#A6AFC0]">
-                  <span>A folder link is a source, not an imported file. Connect the account and import playable footage before generating.</span>
+                  <span>Files stay in your Drive. reel-gen reads them from there when it needs them, so nothing is copied.</span>
                   <Link href="/drives" className="text-[#9A83FF] hover:underline">
                     Manage Cloud Drives →
                   </Link>

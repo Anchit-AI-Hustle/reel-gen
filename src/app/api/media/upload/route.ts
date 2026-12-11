@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     }
 
     const dataDir = getDataDir();
-    const state = readWorkspaceState();
+    const state = await readWorkspaceState();
     const uploaded: MediaAssetRecord[] = [];
     let deduplicatedCount = 0;
 
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
       'Media imported',
       `Indexed ${uploaded.length} file(s)${deduplicatedCount > 0 ? ` (${deduplicatedCount} deduplicated)` : ''}`
     );
-    writeWorkspaceState(state);
+    await writeWorkspaceState(state);
 
     return NextResponse.json({
       assets: uploaded,

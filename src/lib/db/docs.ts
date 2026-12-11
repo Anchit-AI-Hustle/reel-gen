@@ -1,0 +1,125 @@
+// Durable JSON document store.
+//
+// The app runs on Cloudflare Workers, where the filesystem is read-only, so the
+// original file-backed store could not persist anything in production. Documents
+// now live in Cloudflare D1 (binding `DB`, table `json_docs`) and fall back to a
+// local JSON file only when no D1 binding is present, so `next dev` and the unit
+// tests keep working without Cloudflare.
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface D1PreparedLike {
+  bind: (...values: unknown[]) => D1PreparedLike;
+  first: <T = Record<string, unknown>>() => Promise<T | null>;
+  run: () => Promise<unknown>;
+}
+
+export interface D1Like {
+  prepare: (sql: string) => D1PreparedLike;
+}
+
+let cachedBinding: D1Like | null | undefined;
+
+function looksLikeD1(value: unknown): value is D1Like {
+  return Boolean(value) && typeof (value as D1Like).prepare === 'function';
+}
+
+/**
+ * Resolves the D1 binding. OpenNext only copies string env vars into
+ * process.env, so object bindings have to come from the Cloudflare context.
+ */
+export async function getD1(): Promise<D1Like | null> {
+  if (cachedBinding !== undefined) return cachedBinding;
+
+  const fromEnv = (process.env as unknown as { DB?: unknown }).DB;
+  if (looksLikeD1(fromEnv)) {
+    cachedBinding = fromEnv;
+    return cachedBinding;
+  }
+
+  try {
+    const mod = (await import('@opennextjs/cloudflare')) as unknown as {
+      getCloudflareContext: (opts?: { async?: boolean }) => Promise<{ env?: { DB?: unknown } }> | { env?: { DB?: unknown } };
+    };
+    const ctx = await mod.getCloudflareContext({ async: true });
+    const binding = ctx?.env?.DB;
+    if (looksLikeD1(binding)) {
+      cachedBinding = binding;
+      return cachedBinding;
+    }
+  } catch {
+    // Not running on Cloudflare (local dev, unit tests, build step).
+  }
+
+  cachedBinding = null;
+  return cachedBinding;
+}
+
+export async function hasDurableStore(): Promise<boolean> {
+  return (await getD1()) !== null;
+}
+
+function localDir(): string {
+  return process.env.REEL_GEN_DATA_DIR || path.join(process.cwd(), '.reel-gen-data');
+}
+
+function localPath(key: string): string {
+  const safe = key.replace(/[^a-zA-Z0-9_-]/g, '_');
+  return path.join(localDir(), 'docs', `${safe}.json`);
+}
+
+export async function readDoc<T>(key: string): Promise<T | null> {
+  const db = await getD1();
+  if (db) {
+    const row = await db
+      .prepare('SELECT body FROM json_docs WHERE key = ?')
+      .bind(key)
+      .first<{ body: string }>();
+    if (!row?.body) return null;
+    try {
+      return JSON.parse(row.body) as T;
+    } catch {
+      return null;
+    }
+  }
+
+  const file = localPath(key);
+  if (!fs.existsSync(file)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function writeDoc(key: string, value: unknown): Promise<void> {
+  const body = JSON.stringify(value);
+  const db = await getD1();
+  if (db) {
+    await db
+      .prepare(
+        `INSERT INTO json_docs (key, body, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT(key) DO UPDATE SET body = excluded.body, updated_at = excluded.updated_at`
+      )
+      .bind(key, body, new Date().toISOString())
+      .run();
+    return;
+  }
+
+  const file = localPath(key);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmp, body, 'utf8');
+  fs.renameSync(tmp, file);
+}
+
+export async function deleteDoc(key: string): Promise<void> {
+  const db = await getD1();
+  if (db) {
+    await db.prepare('DELETE FROM json_docs WHERE key = ?').bind(key).run();
+    return;
+  }
+  const file = localPath(key);
+  if (fs.existsSync(file)) fs.unlinkSync(file);
+}

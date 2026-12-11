@@ -42,7 +42,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Verified reference-subject matching is not available yet. No reel has been generated against these unverified requirements. Use a style reference or wait for validated subject matching.' }, { status: 422 });
     }
 
-    const state = readWorkspaceState();
+    const state = await readWorkspaceState();
     const selectedAssets =
       assetIds.length > 0
         ? state.media.filter((m) => assetIds.includes(m.id))
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
       };
       state.projects.unshift(blockedProject);
       appendActivity(state, 'Clarification required', parsed.clarificationQuestion || 'Contradictory brief detected', projectId);
-      writeWorkspaceState(state);
+      await writeWorkspaceState(state);
       return NextResponse.json({ project: blockedProject, clarificationNeeded: true, clarificationQuestion: parsed.clarificationQuestion });
     }
 
@@ -152,7 +152,7 @@ export async function POST(request: Request) {
         'Zero clips satisfied your strict reference/filter requirements. You can relax the constraint to soft preference or add more matching footage.';
       job.updatedAt = new Date().toISOString();
       state.jobs.unshift(job);
-      writeWorkspaceState(state);
+      await writeWorkspaceState(state);
       return NextResponse.json({ error: job.errorMessage, complianceReport: storyResult.complianceReport }, { status: 422 });
     }
 
@@ -228,7 +228,7 @@ export async function POST(request: Request) {
       `${project.title} (${artifact.durationSec}s · ${artifact.aspectRatio} · ${artifact.videoCodec.toUpperCase()} MP4)`,
       projectId
     );
-    writeWorkspaceState(state);
+    await writeWorkspaceState(state);
 
     return NextResponse.json({ project, artifact, job });
   } catch (err: any) {

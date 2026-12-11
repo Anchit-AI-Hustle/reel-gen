@@ -283,7 +283,7 @@ export function getCloudProvidersStatus(): ProviderStatusInfo[] {
       configured: hasGoogle,
       status: hasGoogle ? 'ready_to_connect' : 'setup_required',
       missingEnvVars: hasGoogle ? [] : ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'],
-      setupInstruction: 'Register an OAuth 2.0 Web Client in Google Cloud Console with Drive readonly scope and set GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET in Vercel.',
+      setupInstruction: 'Register an OAuth 2.0 Web Client in Google Cloud Console with Drive readonly scope and set GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET as encrypted Worker secrets.',
       supportedCapabilities: ['Recursive folders', 'Shared Drives', 'Shortcuts', 'Pagination', 'OAuth refresh'],
     },
     {
@@ -292,7 +292,7 @@ export function getCloudProvidersStatus(): ProviderStatusInfo[] {
       configured: hasMicrosoft,
       status: hasMicrosoft ? 'ready_to_connect' : 'setup_required',
       missingEnvVars: hasMicrosoft ? [] : ['MICROSOFT_CLIENT_ID', 'MICROSOFT_CLIENT_SECRET'],
-      setupInstruction: 'Register an Azure AD / Entra ID app with Files.Read scope and set MICROSOFT_CLIENT_ID + MICROSOFT_CLIENT_SECRET in Vercel.',
+      setupInstruction: 'Register an Azure AD / Entra ID app with Files.Read scope and set MICROSOFT_CLIENT_ID + MICROSOFT_CLIENT_SECRET as encrypted Worker secrets.',
       supportedCapabilities: ['Shared folder links (Graph shares API)', 'Recursive folders', 'Pagination'],
     },
     {

@@ -1,14 +1,16 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import {
   createSignedSessionToken,
   hashPassword,
   verifyPassword,
-  verifySignedSessionToken,
 } from '@/lib/auth';
-import { getDataDir } from '@/lib/db/cloudflare-store';
+import { readDoc, writeDoc } from '@/lib/db/docs';
+import {
+  SESSION_COOKIE,
+  readSession,
+  sessionCookieOptions,
+} from '@/lib/session';
 
 interface StoredUser {
   id: string;
@@ -16,38 +18,24 @@ interface StoredUser {
   name: string;
   workspaceId: string;
   passwordHash: string;
+  provider?: 'password' | 'google';
+  googleSubject?: string | null;
   createdAt: string;
 }
 
-const COOKIE_NAME = 'reelgen_session';
+const USERS_DOC_KEY = 'users';
 
-function getUsersPath(): string {
-  return path.join(getDataDir(), 'users.json');
+async function readUsers(): Promise<StoredUser[]> {
+  const stored = await readDoc<StoredUser[]>(USERS_DOC_KEY);
+  return Array.isArray(stored) ? stored : [];
 }
 
-function readUsers(): StoredUser[] {
-  const p = getUsersPath();
-  if (!fs.existsSync(p)) return [];
-  try {
-    return JSON.parse(fs.readFileSync(p, 'utf8')) as StoredUser[];
-  } catch {
-    return [];
-  }
-}
-
-function writeUsers(users: StoredUser[]): void {
-  fs.writeFileSync(getUsersPath(), JSON.stringify(users, null, 2), 'utf8');
-}
-
-function parseSessionCookie(request: Request) {
-  const cookieHeader = request.headers.get('cookie') || '';
-  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${COOKIE_NAME}=([^;]+)`));
-  if (!match) return null;
-  return verifySignedSessionToken(decodeURIComponent(match[1]));
+async function writeUsers(users: StoredUser[]): Promise<void> {
+  await writeDoc(USERS_DOC_KEY, users);
 }
 
 export async function GET(request: Request) {
-  const session = parseSessionCookie(request);
+  const session = readSession(request);
   if (!session) {
     return NextResponse.json({ authenticated: false, user: null });
   }
@@ -69,7 +57,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const users = readUsers();
+    const users = await readUsers();
     let user = users.find((u) => u.email === email);
 
     if (mode === 'signup') {
@@ -82,12 +70,13 @@ export async function POST(request: Request) {
         name,
         workspaceId: `ws_${crypto.randomBytes(6).toString('hex')}`,
         passwordHash: hashPassword(password),
+        provider: 'password',
         createdAt: new Date().toISOString(),
       };
       users.push(user);
-      writeUsers(users);
+      await writeUsers(users);
     } else {
-      if (!user || !verifyPassword(password, user.passwordHash)) {
+      if (!user || !user.passwordHash || !verifyPassword(password, user.passwordHash)) {
         return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 });
       }
     }
@@ -102,13 +91,7 @@ export async function POST(request: Request) {
       authenticated: true,
       user: { userId: user.id, workspaceId: user.workspaceId, email: user.email, name: user.name },
     });
-    res.cookies.set(COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 7 * 24 * 60 * 60,
-    });
+    res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(7 * 24 * 60 * 60));
     return res;
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || 'Authentication failed' }, { status: 400 });
@@ -117,6 +100,6 @@ export async function POST(request: Request) {
 
 export async function DELETE() {
   const res = NextResponse.json({ authenticated: false });
-  res.cookies.set(COOKIE_NAME, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 });
+  res.cookies.set(SESSION_COOKIE, '', { ...sessionCookieOptions(0), maxAge: 0 });
   return res;
 }

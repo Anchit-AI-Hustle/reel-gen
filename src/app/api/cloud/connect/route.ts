@@ -13,6 +13,7 @@ import {
   writeWorkspaceState,
 } from '@/lib/db/cloudflare-store';
 import type { CloudProviderId } from '@/types/reel-gen';
+import { sessionWorkspaceId } from '@/lib/session';
 
 export async function POST(request: Request) {
   try {
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
 
     // S3 / S3-compatible uses server-side IAM credentials directly rather than browser OAuth redirect
     if (providerId === 's3' || providerId === 's3_compatible') {
-      const state = readWorkspaceState();
+      const state = await readWorkspaceState(sessionWorkspaceId(request));
       const connections = state.sourceConnections || [];
       const now = new Date().toISOString();
       const existingIdx = connections.findIndex((c) => c.provider === providerId);
@@ -64,7 +65,7 @@ export async function POST(request: Request) {
       else connections.unshift(record);
       state.sourceConnections = connections;
       appendActivity(state, 'Cloud drive connected', `Connected ${provider.name}`);
-      writeWorkspaceState(state);
+      await writeWorkspaceState(state);
       return NextResponse.json({ connected: true, providerId });
     }
 

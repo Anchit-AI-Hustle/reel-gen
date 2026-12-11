@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "reel-gen",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2024-09-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "reel-gen-db",
+      "database_id": "e2a1fd81-2709-42ca-8142-9fd69b2477c6"
+    }
+  ],
+  "vars": {
+    "APP_URL": "https://reel-gen.anchit-tandon.com",
+    "GOOGLE_CLIENT_ID": "608774819914-7ob9sm6hhhor9kbsetvk8iufbfle9qmk.apps.googleusercontent.com"
+  }
+}

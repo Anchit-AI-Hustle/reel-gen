@@ -4,6 +4,7 @@ import {
   readWorkspaceState,
   writeWorkspaceState,
 } from '@/lib/db/cloudflare-store';
+import { sessionWorkspaceId } from '@/lib/session';
 
 export async function POST(request: Request) {
   try {
@@ -11,7 +12,7 @@ export async function POST(request: Request) {
     const connectionId = String(body.connectionId || '');
     const providerId = String(body.providerId || '');
 
-    const state = readWorkspaceState();
+    const state = await readWorkspaceState(sessionWorkspaceId(request));
     const existing = state.sourceConnections || [];
     const target = existing.find(
       (c) => (connectionId && c.id === connectionId) || (providerId && c.provider === providerId)
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
       'Cloud drive disconnected',
       `Disconnected ${target.provider}${target.accountEmail ? ` (${target.accountEmail})` : ''}`
     );
-    writeWorkspaceState(state);
+    await writeWorkspaceState(state);
 
     return NextResponse.json({ ok: true, disconnectedId: target.id });
   } catch (err: any) {

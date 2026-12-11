@@ -16,7 +16,7 @@ export async function GET(
   context: { params: Promise<{ projectId: string }> }
 ) {
   const { projectId } = await context.params;
-  const state = readWorkspaceState();
+  const state = await readWorkspaceState();
   const project = state.projects.find((p) => p.id === projectId);
   if (!project) {
     return NextResponse.json({ error: 'Project not found' }, { status: 404 });
@@ -31,7 +31,7 @@ export async function PATCH(
   try {
     const { projectId } = await context.params;
     const body = await request.json();
-    const state = readWorkspaceState();
+    const state = await readWorkspaceState();
     const project = state.projects.find((p) => p.id === projectId);
     if (!project) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
@@ -52,7 +52,7 @@ export async function PATCH(
       });
       project.updatedAt = new Date().toISOString();
       appendActivity(state, 'Timeline saved', `Saved ${project.title} v${nextVersion}`, project.id);
-      writeWorkspaceState(state);
+      await writeWorkspaceState(state);
     }
 
     return NextResponse.json({ project });
@@ -69,7 +69,7 @@ export async function POST(
     const { projectId } = await context.params;
     const body = await request.json();
     const action = String(body.action || 'copilot');
-    const state = readWorkspaceState();
+    const state = await readWorkspaceState();
     const project = state.projects.find((p) => p.id === projectId);
     if (!project || !project.currentEdl) {
       return NextResponse.json({ error: 'Project or timeline not found' }, { status: 404 });
@@ -168,7 +168,7 @@ export async function POST(
     state.jobs.unshift(job);
     state.artifacts.unshift(artifact);
     appendActivity(state, action === 'copilot' ? 'Copilot revision' : 'Reel re-rendered', summary, project.id);
-    writeWorkspaceState(state);
+    await writeWorkspaceState(state);
 
     return NextResponse.json({ project, artifact, summary });
   } catch (err: any) {

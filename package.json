@@ -2,7 +2,7 @@
   "name": "reel-gen",
   "version": "2.1.0",
   "private": true,
-  "description": "Reel Gen V2 — AI-assisted professional video production studio powered by Cloudflare D1, Workers, R2, and FFmpeg",
+  "description": "Reel Gen V2 \u2014 AI-assisted professional video production studio powered by Cloudflare D1, Workers, R2, and FFmpeg",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -13,7 +13,10 @@
     "db:migrate:local": "wrangler d1 migrations apply reel-gen-db --local --config worker/wrangler.toml",
     "db:migrate:remote": "wrangler d1 migrations apply reel-gen-db --remote --config worker/wrangler.toml",
     "worker:dev": "wrangler dev --config worker/wrangler.toml",
-    "worker:deploy": "wrangler deploy --config worker/wrangler.toml"
+    "worker:deploy": "wrangler deploy --config worker/wrangler.toml",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "opennextjs-cloudflare deploy",
+    "cf:preview": "opennextjs-cloudflare preview"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -28,6 +31,7 @@
     "not dead"
   ],
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.20",
     "@tailwindcss/postcss": "^4.0.14",
     "@types/node": "^22.13.10",
     "@types/react": "^19.0.10",

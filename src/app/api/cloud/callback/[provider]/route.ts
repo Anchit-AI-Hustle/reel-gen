@@ -8,6 +8,7 @@ import {
   resolveCallbackBaseUrl,
   verifyOAuthStateCookie,
 } from '@/lib/cloud/oauth';
+import { sessionWorkspaceId } from '@/lib/session';
 import {
   appendActivity,
   readWorkspaceState,
@@ -94,7 +95,7 @@ export async function GET(
       clientSecret,
     });
 
-    const state = readWorkspaceState();
+    const state = await readWorkspaceState(sessionWorkspaceId(request));
     const connections = state.sourceConnections || [];
     const now = new Date().toISOString();
     const existingIdx = connections.findIndex(
@@ -131,7 +132,7 @@ export async function GET(
       'Cloud drive connected',
       `Connected ${oauthCfg.displayName}${tokenResult.accountEmail ? ` (${tokenResult.accountEmail})` : ''}`
     );
-    writeWorkspaceState(state);
+    await writeWorkspaceState(state);
 
     return redirectToDrives(baseUrl, {
       connected: statePayload.providerId,

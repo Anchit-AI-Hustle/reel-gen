@@ -8,9 +8,10 @@ import {
 import { getCloudProvidersStatus } from '@/lib/cloud/providers';
 import { getProviderRedirectUri } from '@/lib/cloud/oauth';
 import type { PublicSourceConnection } from '@/types/reel-gen';
+import { sessionWorkspaceId } from '@/lib/session';
 
 export async function GET(request: Request) {
-  const state = readWorkspaceState();
+  const state = await readWorkspaceState(sessionWorkspaceId(request));
   const { sourceConnections = [], ...restState } = state;
 
   // Never leak encrypted or raw OAuth tokens to the browser
@@ -35,7 +36,7 @@ export async function GET(request: Request) {
   return NextResponse.json({
     ...restState,
     connections,
-    database: getDatabaseStatus(),
+    database: await getDatabaseStatus(),
     providers,
   });
 }
@@ -43,7 +44,7 @@ export async function GET(request: Request) {
 export async function PATCH(request: Request) {
   try {
     const body = await request.json();
-    const state = readWorkspaceState();
+    const state = await readWorkspaceState(sessionWorkspaceId(request));
 
     if (body.action === 'purge_biometrics') {
       let cleared = 0;
@@ -56,7 +57,7 @@ export async function PATCH(request: Request) {
         }
       }
       appendActivity(state, 'Privacy cleanup', `Deleted ${cleared} ephemeral reference visual descriptor(s)`);
-      writeWorkspaceState(state);
+      await writeWorkspaceState(state);
       return NextResponse.json({ ok: true, cleared, settings: state.settings });
     }
 
@@ -66,7 +67,7 @@ export async function PATCH(request: Request) {
         ...body.settings,
       };
       appendActivity(state, 'Settings updated', 'Saved workspace defaults and privacy preferences');
-      writeWorkspaceState(state);
+      await writeWorkspaceState(state);
     }
 
     return NextResponse.json({ ok: true, settings: state.settings });
