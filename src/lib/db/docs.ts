@@ -33,6 +33,15 @@ function looksLikeD1(value: unknown): value is D1Like {
 export async function getD1(): Promise<D1Like | null> {
   if (cachedBinding !== undefined) return cachedBinding;
 
+  // Set by worker-entry.ts on every request; this is the binding source that does
+  // not depend on OpenNext's async context being present in the current call chain.
+  const fromWorkerEntry = (globalThis as unknown as { __REELGEN_BINDINGS__?: { DB?: unknown } })
+    .__REELGEN_BINDINGS__?.DB;
+  if (looksLikeD1(fromWorkerEntry)) {
+    cachedBinding = fromWorkerEntry;
+    return cachedBinding;
+  }
+
   const fromEnv = (process.env as unknown as { DB?: unknown }).DB;
   if (looksLikeD1(fromEnv)) {
     cachedBinding = fromEnv;
