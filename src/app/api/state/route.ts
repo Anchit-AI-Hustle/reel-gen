@@ -8,10 +8,15 @@ import {
 import { getCloudProvidersStatus } from '@/lib/cloud/providers';
 import { getProviderRedirectUri } from '@/lib/cloud/oauth';
 import type { PublicSourceConnection } from '@/types/reel-gen';
-import { sessionWorkspaceId } from '@/lib/session';
+import { readSession } from '@/lib/session';
 
 export async function GET(request: Request) {
-  const state = await readWorkspaceState(sessionWorkspaceId(request));
+  const session = readSession(request);
+  if (!session) {
+    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+  }
+
+  const state = await readWorkspaceState(session.workspaceId);
   const { sourceConnections = [], ...restState } = state;
 
   // Never leak encrypted or raw OAuth tokens to the browser
@@ -42,9 +47,14 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const session = readSession(request);
+  if (!session) {
+    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
-    const state = await readWorkspaceState(sessionWorkspaceId(request));
+    const state = await readWorkspaceState(session.workspaceId);
 
     if (body.action === 'purge_biometrics') {
       let cleared = 0;
