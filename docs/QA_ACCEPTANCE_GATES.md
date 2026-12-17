@@ -61,3 +61,14 @@ For each execution append: gate ID; test name; UTC date; tested commit SHA; depl
 ### Inventory expansion rule
 
 The table is a seed, not an exhaustive inventory. Enumerate every actual route, API method, visible and keyboard-accessible control, modal, input, upload, setting, timeline operation and output from source and browser inspection. Assign stable IDs and map each to tests for empty/loading/success/error/disabled/permission/timeout/retry states where applicable. Record inapplicable states with rationale. Include accessibility, touch, keyboard focus and all viewport sizes. A missing inventory entry or unexecuted required test blocks release. Record real-world recognition limits separately from fixture results.
+
+
+## Additional release-governance gate (2026-12-16)
+
+| ID | Requirement | Required test and evidence | Status |
+|---|---|---|---|
+| GOV-01 | Protect `main` against unreviewed or unchecked changes | Read-only GitHub branch protection/ruleset inspection; record required CI check contexts, minimum independent approvals, stale-review dismissal and admin enforcement. Verify an attempted merge cannot bypass required checks. Do not configure guessed check names or weaken existing policy. | BLOCKED — current repository metadata reports `protected: false`; repository administrator must approve and configure the intended policy. |
+
+A green workflow on a pull-request head is not equivalent to a required status check on `main`. For each release candidate, record the exact head SHA, workflow run ID, job IDs and conclusions, review approvals, mergeability, deployed SHA and deployment ID. A Vercel production deployment marked READY must also match the accepted main SHA. If the account reports deployment-blocked, treat that as a separate external blocker; do not retry through a different account or create paid resources.
+
+For documentation-only changes, CI may establish repository consistency but does not satisfy any product, storage, authentication, rendering, or browser gate.
