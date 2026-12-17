@@ -40,7 +40,7 @@ jobs:
             }
           }
           walk('src');
-          const importPattern = /(?:from\\s*['"]|require\\s*\\(\\s*['"]|import\\s*\\(\\s*['"])(?:@supabase\\/|supabase(?:\\/|['"])|@neondatabase\\/|neon-repository|neon-store)/i;
+          const importPattern = /(?:from\s*['"]|require\s*\(\s*['"]|import\s*\(\s*['"])(?:@supabase\/|supabase(?:\/|['"])|@neondatabase\/|neon-repository|neon-store)/i;
           const violations = files.filter(file => importPattern.test(fs.readFileSync(file, 'utf8')));
           if (violations.length) {
             console.error('Forbidden Supabase imports:', violations.join(', '));
