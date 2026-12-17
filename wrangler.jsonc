@@ -3,7 +3,9 @@
   "name": "reel-gen",
   "main": "./worker-entry.ts",
   "compatibility_date": "2024-09-24",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
@@ -18,5 +20,17 @@
   "vars": {
     "APP_URL": "https://reel-gen.anchit-tandon.com",
     "GOOGLE_CLIENT_ID": "608774819914-7ob9sm6hhhor9kbsetvk8iufbfle9qmk.apps.googleusercontent.com"
+  },
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "reel-gen-preview",
+        "database_id": "cc09c1df-163a-4660-9f4d-512971bb569e"
+      }
+    ],
+    "vars": {
+      "APP_URL": "https://reel-gen-preview.invalid"
+    }
   }
 }
