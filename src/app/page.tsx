@@ -998,19 +998,19 @@ export default function CreatePage() {
                   <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2E284B] text-[#D7CDFF] font-bold">
                     1
                   </span>
-                  <span>Add raw videos, folders, or cloud links — indexing and FFprobe analysis start automatically.</span>
+                  <span>Add footage from local files or connected cloud sources. Only files confirmed as decodable are eligible for generation.</span>
                 </li>
                 <li className="flex gap-2.5">
                   <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2E284B] text-[#D7CDFF] font-bold">
                     2
                   </span>
-                  <span>Optionally describe your reel and attach reference images for specific people, products, or styles.</span>
+                  <span>Optionally describe your reel and attach reference images. Consent is required. Person, product, and object matching is not yet verified; unsupported identity constraints are rejected rather than silently ignored.</span>
                 </li>
                 <li className="flex gap-2.5">
                   <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2E284B] text-[#D7CDFF] font-bold">
                     3
                   </span>
-                  <span>Press Generate Reel to assemble a story-driven timeline, render an H.264/AAC MP4, and verify every requirement.</span>
+                  <span>Generate submits the selected footage and constraints. A finished MP4 is available only after a processing service returns a verified, playable artifact.</span>
                 </li>
               </ol>
             </section>
