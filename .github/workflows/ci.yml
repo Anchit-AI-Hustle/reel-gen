@@ -68,6 +68,9 @@ jobs:
       - name: TypeScript typecheck
         run: npm run typecheck
       - name: Run unit, D1/R2, constraint, reference & real FFmpeg MP4 tests
+        env:
+          # Deterministic test-only key; never configured on Workers or production deployments.
+          BETTER_AUTH_SECRET: reel-gen-ci-only-session-signing-key-not-for-deployment
         run: npm test
       - name: Build production Next.js app
         run: npm run build
