@@ -103,3 +103,24 @@ This dated correction supersedes the stale PR-state sentence in the earlier evid
 - PR #17 is documentation-only. Its successful CI does not satisfy live R2, authenticated provider imports, production media rendering, tenant isolation, or browser E2E gates.
 
 The older statement that PR #15 and PR #16 remain open drafts is incorrect and must not be used for release decisions. No PR was merged and no production deployment was initiated by this correction.
+
+
+## Repository-state correction (2026-12-18 22:03 IST)
+
+This correction supersedes the 21:03 IST repository-state entry above:
+
+- PR #17 is CLOSED and MERGED at `5908a2656516979266e344b9caa32b3ffe8d7b6a`.
+- PR #18 is CLOSED and MERGED at `0ca7539e78930ccb9e5687b71c6f5e5396b3ce57`.
+- PR #1, #15 and #16 remain CLOSED and MERGED.
+- Latest main is `0ca7539e78930ccb9e5687b71c6f5e5396b3ce57`.
+- PR #18 exact-head GitHub Actions run [50327992420](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50327992420) completed successfully; job 155247861851 passed shell syntax, migration validation, dependency audit, typecheck, tests and production build.
+- Main push workflow run [50331778497](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50331778497), job 155261037056, also succeeded on latest main. Combined status still reports Vercel failure with the account-blocked guidance URL.
+- The current open-PR query returned no open pull requests.
+- Vercel project metadata still reports live=false. Latest production deployment dpl_7AUfkPY3utcf8C382tT2zLDj2a1Z is READY but uses stale SHA 5af14fc0c70e7beaa453362bdc410ec6683323fc. Its build logs confirm it cloned that older main SHA.
+- Cloudflare read-only R2 bucket listing again returned HTTP 403, error 10042: R2 must be enabled in the dashboard. No checkout or subscription action was attempted.
+- The deployed reel-gen-api architecture shows the D1 DB binding and workers.dev endpoint, but no R2 binding or complete application-media service.
+- D1 read-only inventory returned 21 application tables.
+- Anchits-Mac is OFFLINE (last seen about two hours ago). No local fetch, worktree inspection or synchronization was attempted.
+- Public status lookup on 2026-12-18: Vercel reports no incident today. Cloudflare reports no major widespread incident but has active increased-HTTP-response-time issues; the Mumbai/New Delhi latency and packet-loss incident was resolved at 06:54 UTC.
+
+Real OAuth imports, labeled subject-matching fixtures, production FFmpeg output, private R2 upload/download, tenant-isolated cross-session persistence, interactive responsive browser E2E and the exhaustive route/control inventory remain NOT TESTED or BLOCKED. Successful GitHub workflows do not satisfy these product acceptance gates.
