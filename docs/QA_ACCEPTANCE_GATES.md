@@ -90,3 +90,16 @@ For documentation-only changes, CI may establish repository consistency but does
 | WORKER-HEALTH | `curl` GET `https://reel-gen-api.anchit-tandon.workers.dev/health` | Worker deployment `cedd271c-3e12-4295-a21b-e9b96dd0b0d3` | FAIL: HTTP 302 HTML. The PR-16 preflight correctly rejects it. This endpoint is not evidence of a complete application API. |
 
 PR #15 and PR #16 remain open drafts with no independent reviews. PR #1 is closed and merged at `14d88b3b948f9ab3c95ed08313e2c1bc0ee97d84`. Branch-protection inspection is permission-blocked (GitHub API 403 for this integration); repository metadata reports `protected: false`. The exhaustive route/control inventory and live authenticated/media/browser gates remain NOT TESTED.
+
+## Repository-state correction (2026-12-18 21:03 IST)
+
+This dated correction supersedes the stale PR-state sentence in the earlier evidence update above:
+
+- PR #15 is CLOSED and MERGED at `bc172a2e2f2c354dc3112e743fde5dde468e7958`.
+- PR #16 is CLOSED and MERGED at `ede6ba4c691ab7cffcaa835f66024dac45a61372`.
+- PR #1 remains CLOSED and MERGED at `14d88b3b948f9ab3c95ed08313e2c1bc0ee97d84`.
+- Current `main` remains `ede6ba4c691ab7cffcaa835f66024dac45a61372`.
+- PR #17 (`f34590f662b90029a2bb4d08e097f79da67e298c`) is the only open PR observed. Exact-head GitHub Actions run 50316769567 completed successfully: shell syntax, merge-marker check, D1 migrations, dependency audit, typecheck, test suite and Next.js build all succeeded. Its combined status still has a failing Vercel context: `Account is blocked`.
+- PR #17 is documentation-only. Its successful CI does not satisfy live R2, authenticated provider imports, production media rendering, tenant isolation, or browser E2E gates.
+
+The older statement that PR #15 and PR #16 remain open drafts is incorrect and must not be used for release decisions. No PR was merged and no production deployment was initiated by this correction.
