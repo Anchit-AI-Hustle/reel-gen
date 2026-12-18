@@ -49,10 +49,10 @@ Baseline source: 9f985e3e6b38ab812375178e1739c1a7ddda898e. Production deployment
 | EDIT-01 | Preview, timeline, trim, reorder, revisions, settings | Browser controls and persisted EDL assertions | NOT TESTED |
 | OUT-01 | MP4 playback and download | FFprobe, visual/audio inspection, source compliance, authenticated download | NOT TESTED |
 | DB-01 | D1 durable tenant-scoped persistence | Live migrations and cross-session round trip, isolation | NOT TESTED |
-| R2-01 | Private R2 media | Activation read-only check, scoped upload/download and access denial | NOT TESTED |
-| OPS-01 | Setup script and real preflight | bash -n plus non-mutating credential/binding/compute checks | NOT TESTED |
-| OPS-02 | Local Mac and GitHub synchronization | Device availability, git status and exact SHA, no overwrite | NOT TESTED |
-| REL-01 | Full CI, review, production SHA and custom-domain E2E | Exact commit workflow logs, deployment metadata and browser smoke | NOT TESTED |
+| R2-01 | Private R2 media | Activation read-only check, scoped upload/download and access denial | BLOCKED — Cloudflare GET /accounts/{account_id}/r2/buckets returned HTTP 403, error 10042 (R2 not enabled); no checkout performed. |
+| OPS-01 | Setup script and real preflight | bash -n plus non-mutating credential/binding/compute checks | BLOCKED — shell syntax and fail-closed tests pass; live preflight verifies D1 but stops on R2 10042 and Worker /health HTTP 302. |
+| OPS-02 | Local Mac and GitHub synchronization | Device availability, git status and exact SHA, no overwrite | BLOCKED — Mac online and fetch completed; local main is 8 commits behind with a modified tsconfig.tsbuildinfo, so no checkout/pull/reset was attempted. |
+| REL-01 | Full CI, review, production SHA and custom-domain E2E | Exact commit workflow logs, deployment metadata and browser smoke | BLOCKED — CI passes, but Vercel status is Account is blocked; latest production deployment SHA is stale and no browser E2E was run. |
 
 ### Evidence record template
 
@@ -72,3 +72,21 @@ The table is a seed, not an exhaustive inventory. Enumerate every actual route, 
 A green workflow on a pull-request head is not equivalent to a required status check on `main`. For each release candidate, record the exact head SHA, workflow run ID, job IDs and conclusions, review approvals, mergeability, deployed SHA and deployment ID. A Vercel production deployment marked READY must also match the accepted main SHA. If the account reports deployment-blocked, treat that as a separate external blocker; do not retry through a different account or create paid resources.
 
 For documentation-only changes, CI may establish repository consistency but does not satisfy any product, storage, authentication, rendering, or browser gate.
+
+
+## Evidence update (2026-12-18, UTC)
+
+| Gate | Test / environment | Tested SHA / deployment | Result and evidence |
+|---|---|---|---|
+| OPS-01 | `bash -n setup-cloudflare-and-vercel.sh`; `node --test tests/preflight-r2.test.mjs` | `155ca5d98dfdb827360a9566bcf77095c9ee0a52`; no deployment | PASS for syntax and 7/7 targeted regressions. The tests cover redirect HTML and HTTP 302 carrying a misleading healthy JSON payload. |
+| OPS-01 | Read-only `bash setup-cloudflare-and-vercel.sh` on authorized Mac | `155ca5d98dfdb827360a9566bcf77095c9ee0a52`; no deployment | BLOCKED as expected: D1 identity verified; R2 unavailable (10042); Worker health returned HTTP 302 and preflight exited 1. No `--apply` or `--deploy-preview` was supplied. |
+| CI-01 | `npm test` | `155ca5d98dfdb827360a9566bcf77095c9ee0a52`; no deployment | PASS: 36 JavaScript tests and 23 TypeScript tests. Includes synthetic FFmpeg/FFprobe, D1 SQLite, mocked R2 isolation, constraints and identity fail-closed tests; not a live R2 or production-media test. |
+| CI-02 | `npm run typecheck`; `npm run build` | `155ca5d98dfdb827360a9566bcf77095c9ee0a52`; no deployment | PASS: TypeScript check and Next.js production build. |
+| REL-01 | GitHub Actions run [50218646142](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50218646142), job 154880514554 | `155ca5d98dfdb827360a9566bcf77095c9ee0a52`; no deployment | PASS: all 15 job steps, including migrations, tests, typecheck and build. Vercel status on the same SHA is FAIL: `Account is blocked`. |
+| REL-01 | GitHub Actions run [50187530841](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50187530841), job 154776057810 | `3edd8d43bf6398dc5b89c1deab93ae90661eb86f`; no deployment | PASS: job succeeded. Vercel status on the same SHA is FAIL: `Account is blocked`. |
+| OPS-02 | Mac `git fetch --prune origin`, `git status`, `git rev-list --left-right --count HEAD...origin/main` | Local `498c1d9782bc93cbadab52796441bec1eb1d7ed7`; remote `3edd8d43bf6398dc5b89c1deab93ae90661eb86f` | BLOCKED: local main is 0 ahead / 8 behind and has modified `tsconfig.tsbuildinfo`. Remote refs fetched; working tree not overwritten. |
+| R2-01 | Cloudflare read-only GET `/accounts/{account_id}/r2/buckets` | Account `b480ae61b407c6ba187c20329be391f9`; no deployment | BLOCKED: HTTP 403, Cloudflare error 10042, “Please enable R2 through the Cloudflare Dashboard.” No subscription or checkout action. |
+| PROD-HTTP | `curl` GET `https://reel-gen.anchit-tandon.com` | Production deployment `dpl_7AUfkPY3utcf8C382tT2zLDj2a1Z`, SHA `5af14fc0c70e7beaa453362bdc410ec6683323fc` | PASS for homepage HTTP 200 only; not an interactive browser E2E. |
+| WORKER-HEALTH | `curl` GET `https://reel-gen-api.anchit-tandon.workers.dev/health` | Worker deployment `cedd271c-3e12-4295-a21b-e9b96dd0b0d3` | FAIL: HTTP 302 HTML. The PR-16 preflight correctly rejects it. This endpoint is not evidence of a complete application API. |
+
+PR #15 and PR #16 remain open drafts with no independent reviews. PR #1 is closed and merged at `14d88b3b948f9ab3c95ed08313e2c1bc0ee97d84`. Branch-protection inspection is permission-blocked (GitHub API 403 for this integration); repository metadata reports `protected: false`. The exhaustive route/control inventory and live authenticated/media/browser gates remain NOT TESTED.
