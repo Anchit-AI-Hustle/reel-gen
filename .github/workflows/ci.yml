@@ -65,6 +65,8 @@ jobs:
           test -z "$(sqlite3 /tmp/d1_ci_check.sqlite 'PRAGMA foreign_key_check;')"
       - name: Install dependencies
         run: npm ci
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
       - name: TypeScript typecheck
         run: npm run typecheck
       - name: Run unit, D1/R2, constraint, reference & real FFmpeg MP4 tests
