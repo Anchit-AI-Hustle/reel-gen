@@ -162,3 +162,32 @@ This entry supersedes only the preview-availability and local-device observation
 - The public browser reader could not load either the custom domain or preview URL; direct HTTP checks above used the authorized Mac. Interactive browser E2E remains NOT TESTED.
 
 Release remains NO-GO. Provider OAuth and recursive imports, arbitrary file/archive handling, labeled subject identity fixtures and measured temporal matching, strict real-footage constraints, authenticated cross-tenant and cross-session D1 tests, private R2 upload/download, production FFmpeg render plus FFprobe/visual/audio inspection, and exhaustive responsive route/control E2E remain NOT TESTED or BLOCKED. No feature is promoted based on HTTP 200, synthetic tests, schema inspection or documentation CI.
+
+
+## Evidence update (2026-12-19 17:03 IST)
+
+Fresh GitHub, Vercel, Cloudflare, public-status and connected-device checks. This entry supersedes earlier snapshots only where the current observations below are newer.
+
+| Gate | Test / environment | Exact identity | Result |
+|---|---|---|---|
+| REPO-01 | GitHub repository metadata and PR search | Main `e9489284ce38f1916ddbc49d56c25913813aa1a7` | PASS: default branch is main. PR #21 is OPEN and DRAFT; head `2de79873192610a2736a74f2df621262eeae55b2`, base main. PR #1 is CLOSED and MERGED at `14d88b3b948f9ab3c95ed08313e2c1bc0ee97d84`. |
+| CI-01 | Main push workflow [50392280899](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50392280899) | `e9489284ce38f1916ddbc49d56c25913813aa1a7` | PASS: completed success. |
+| CI-02 | PR #21 pull-request workflow [50465912248](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50465912248) | `2de79873192610a2736a74f2df621262eeae55b2` | PASS: completed success. |
+| CI-03 | Prior QA evidence branch push-run lookup | `46f239e1942092290346769aaac45e16fb4de519` | NOT FOUND: no push workflow run returned for this SHA. Do not inherit the previous commit's green CI. |
+| REV-01 | PR #21 metadata/review listing | PR #21 | BLOCKED: remains draft; no submitted independent review was returned. |
+| REL-01 | Vercel project/deployment listing | Project `prj_efOs4Q6F6m2pczlNQpQDVeI6iwbM`; latest listed production deployment `dpl_7AUfkPY3utcf8C382tT2zLDj2a1Z`; deployed SHA `5af14fc0c70e7beaa453362bdc410ec6683323fc` | BLOCKED: deployment state READY but source SHA is stale relative to main. Project metadata reports `live:false`. |
+| PROD-HTTP | Authenticated Vercel fetch of custom-domain routes | Production alias | PASS for HTTP reachability only: /, /library, /editor and /drives returned HTTP 200. This is not interactive browser E2E. |
+| AUTH-01 | Unauthenticated GET /api/state | Production alias | PASS for this negative check: HTTP 401 with `Authentication required.` No protected workspace data was returned. |
+| API-01 | GET /api/health on the app custom domain | Production alias | NOT APPLICABLE / NOT FOUND: HTTP 404. Do not infer Worker health or app API health from this path. |
+| OBS-01 | Vercel runtime error aggregation, last 24 hours | Project above | PASS for query only: no runtime error clusters returned. This does not prove absence of client-side or unobserved errors. |
+| DB-01 | Cloudflare D1 Studio table inventory | D1 `e2a1fd81-2709-42ca-8142-9fd69b2477c6` | PASS for read-only inventory only: 21 tables. No application tenant-isolation or cross-session round trip was executed. |
+| R2-01 | Direct Cloudflare read-only GET `/accounts/{account_id}/r2/buckets` | Account `b480ae61b407c6ba187c20329be391f9` | BLOCKED: HTTP 403, Cloudflare error 10042, “Please enable R2 through the Cloudflare Dashboard.” No checkout, subscription or bucket creation. |
+| OPS-02 | Desktop Commander device inventory | Anchits-Mac, `f7303519-0a02-4ebe-8a3c-204c28c51c0c` | ONLINE at the inventory check. A read-only home-directory listing and repo-discovery process remained pending; no fresh local HEAD or dirty-tree status was established. No checkout, reset, clean, pull, merge or overwrite. |
+
+Public status checked 2026-12-19: Vercel's official status history reports no incidents today ([status](https://vercel.statuspage.io/)). Cloudflare's official status page lists R2 operational and no incidents today ([status](https://cloudflare.statuspage.io/)). Platform-wide operational status does not resolve the account-specific R2 activation restriction or Vercel project `live:false` state.
+
+The production HTML inspection showed the create page's reference-image action and Generate Reel control disabled in the no-footage state; this is not classified as a defect because no source footage was selected. The page explicitly states automatic subject matching is not yet verified and that unsupported identity requirements will not be silently ignored. The HTML contains local file inputs and cloud-drive navigation, but it does not prove working provider OAuth, real authorized folder enumeration, recursive import, or file persistence.
+
+No application-code defect was reproducibly established in this iteration, so no speculative product patch was made. No merge or production promotion was attempted.
+
+Release remains NO-GO. Provider OAuth and recursive imports, arbitrary file/archive handling and safe extraction, labeled consented subject-matching fixtures with measured precision/recall and temporal overlap, strict real-footage inclusion/exclusion, authenticated cross-tenant and cross-session D1 behavior, private R2 upload/download, production FFmpeg rendering with FFprobe and audiovisual inspection, preview/edit/download browser E2E, exhaustive responsive route/control inventory, and local Mac synchronization remain NOT TESTED or BLOCKED. A successful CI run, HTTP 200, HTTP 401 negative check, D1 schema inventory, or READY stale deployment is not product completion.
