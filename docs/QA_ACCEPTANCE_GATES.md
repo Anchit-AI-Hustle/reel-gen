@@ -223,3 +223,13 @@ Public provider status checked 2026-12-19: Vercel's official status history repo
 
 Release remains NO-GO. Provider OAuth and recursive imports, arbitrary file/archive safety, authenticated cross-tenant and cross-session D1 tests, private R2 upload/download, labeled consented subject-matching fixtures and measured temporal precision/recall, strict real-footage constraints, production FFmpeg rendering with FFprobe and visual/audio inspection, full preview/edit/download browser E2E, responsive route/control inventory, branch-protection enforcement and local Mac synchronization remain BLOCKED or NOT TESTED. No CI pass, D1 schema inventory, Worker preview, or deployment READY state is treated as product completion.
 
+
+
+## Follow-up verification (2026-12-19 10:05 IST)
+
+- PR #21 documentation evidence commit `dabd96fa42e1fba1f2c618794f86d7dcaa0361ce` completed GitHub Actions run [50444053335](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50444053335), job 155646862819, with SUCCESS. All 15 recorded steps passed, including shell syntax, D1 migration validation, production dependency audit, TypeScript, tests and production build. This is CI evidence for the documentation update only.
+- A Vercel-account-authenticated fetch of the latest listed production deployment URL `https://reel-aoz2c2t0n-anchit-ai-hustle.vercel.app/` returned HTTP 402 Payment Required, `x-vercel-error: DEPLOYMENT_DISABLED`, at 2026-12-19T04:35:52Z. The same result occurred for `/api/state` at 04:35:53Z. Therefore the deployment metadata state READY is not equivalent to an actually served production app in this account; do not count the prior homepage HTTP 200 from another observation as current. No billing change, deployment retry, or paid action was attempted.
+- The custom-domain URLs `https://reel-gen.anchit-tandon.com/` and `/api/state` were inaccessible to the public web reader in this run. No interactive browser E2E was performed.
+- Current main remains `e9489284ce38f1916ddbc49d56c25913813aa1a7`; PR #21 is still open/draft at the time of this update. Its new evidence commit is not merged or deployed to Vercel production.
+
+The Vercel deployment/account restriction now has direct runtime evidence (HTTP 402 / DEPLOYMENT_DISABLED), in addition to the failed GitHub Vercel status context and `live: false` project metadata. Resolution requires the Vercel project/team owner to review the account's deployment-disabled/payment restriction in the Vercel dashboard. Do not attempt checkout or enable a paid plan on the user's behalf.
