@@ -191,3 +191,25 @@ The production HTML inspection showed the create page's reference-image action a
 No application-code defect was reproducibly established in this iteration, so no speculative product patch was made. No merge or production promotion was attempted.
 
 Release remains NO-GO. Provider OAuth and recursive imports, arbitrary file/archive handling and safe extraction, labeled consented subject-matching fixtures with measured precision/recall and temporal overlap, strict real-footage inclusion/exclusion, authenticated cross-tenant and cross-session D1 behavior, private R2 upload/download, production FFmpeg rendering with FFprobe and audiovisual inspection, preview/edit/download browser E2E, exhaustive responsive route/control inventory, and local Mac synchronization remain NOT TESTED or BLOCKED. A successful CI run, HTTP 200, HTTP 401 negative check, D1 schema inventory, or READY stale deployment is not product completion.
+
+
+## Evidence update (2026-12-19 18:03 IST)
+
+Fresh scheduled-run reconciliation. This entry supersedes prior snapshots only where the observations below are newer.
+
+| Gate | Test / environment | Exact identity | Result |
+|---|---|---|---|
+| REPO-02 | GitHub open PR search | Repository `Anchit-AI-Hustle/reel-gen` | PASS: PR #22 and PR #21 are OPEN and DRAFT. PR #1 independently fetched as CLOSED and MERGED at `14d88b3b948f9ab3c95ed08313e2c1bc0ee97d84`. Main remains `e9489284ce38f1916ddbc49d56c25913813aa1a7` per PR #22 base SHA; repository default branch is main. |
+| CI-04 | GitHub Actions run [50482436831](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50482436831) | PR #22 head `a0ce9b1df53d16bff66c582f12f52d05e0622524` | PASS: pull_request event run completed success. Job `155767207482` completed success; all 27 recorded steps successful, including shell syntax, conflict-marker check, D1 migration validation, production dependency audit, TypeScript, unit/D1/R2/constraint/reference/FFmpeg synthetic MP4 tests and production build. No push-event run was returned for this SHA. |
+| REV-02 | GitHub review listings | PR #22 and PR #21 | BLOCKED: zero submitted reviews returned for either PR. Both remain draft. |
+| CF-PREVIEW-01 | Cloudflare Git integration bot comment on PR #22 | Worker `reel-gen`; commit `a0ce9b1`; deployment `120947f2-2083-4b6f-9929-c3927738fe2d` | PASS for preview deployment only: Cloudflare reports the PR preview Worker deployed at [preview URL](https://120947f2-reel-gen.anchit-tandon.workers.dev). This is not a production promotion and does not validate full application API or media processing. |
+| R2-02 | Fresh direct read-only Cloudflare API GET `/accounts/b480ae61b407c6ba187c20329be391f9/r2/buckets` | Account `b480ae61b407c6ba187c20329be391f9` | BLOCKED: HTTP 403, error 10042, “Please enable R2 through the Cloudflare Dashboard.” No activation, checkout, bucket creation or paid action. |
+| DB-02 | Fresh direct Cloudflare D1 metadata GET | Database `e2a1fd81-2709-42ca-8142-9fd69b2477c6` | PASS for metadata only: `reel-gen-db`, production, APAC, 21 tables, 253,952 bytes. No application data or tenant round-trip was tested. |
+| VERCEL-02 | Fresh production deployment listing | Project `prj_efOs4Q6F6m2pczlNQpQDVeI6iwbM` | BLOCKED: newest listed production deployment remains `dpl_7AUfkPY3utcf8C382tT2zLDj2a1Z`, READY but built from stale SHA `5af14fc0c70e7beaa453362bdc410ec6683323fc`, not current main. Three deployments were returned; no current-main production deployment. |
+| MAC-02 | Desktop Commander device inventory and read-only repository discovery | Anchits-Mac `f7303519-0a02-4ebe-8a3c-204c28c51c0c` | Device ONLINE at inventory check (last seen 8 minutes earlier). A read-only `pwd; find $HOME -maxdepth 5 -type d -name reel-gen` operation remains pending; local HEAD and dirty-tree status NOT VERIFIED. No checkout, reset, pull, clean or overwrite. |
+
+Public status checked 2026-12-19: [Vercel official status](https://vercel.statuspage.io/) reports no incidents today; [Cloudflare official status](https://cloudflare.statuspage.io/) lists R2 operational and no incidents today. Platform status does not resolve the account-specific R2 activation restriction or Vercel project deployment restriction.
+
+No reproducible application-code defect was established in this iteration, so no speculative application patch was made. PR #22's exact-head CI is now verified green, and Cloudflare's PR bot confirms a preview Worker deployment for its commit. Neither result promotes production or completes product acceptance.
+
+Release remains NO-GO. Provider OAuth and actual authorized folder enumeration/import, recursive imports, arbitrary file/archive handling and safe extraction, labeled consented subject matching with measured precision/recall and temporal overlap, strict real-footage constraints, authenticated cross-tenant and cross-session D1 behavior, private R2 upload/download, production FFmpeg rendering with FFprobe and audiovisual inspection, preview/edit/download E2E, exhaustive responsive route/control E2E, and local Mac repository synchronization remain NOT TESTED or BLOCKED.
