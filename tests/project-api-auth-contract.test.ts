@@ -27,3 +27,18 @@ test('media upload rejects missing sessions and uses session workspace', () => {
  assert.match(s,/readWorkspaceState\(session\.workspaceId\)/);
  assert.doesNotMatch(s,/readWorkspaceState\(\)/);
 });
+
+test('reference uploads require a session and persist ownership in that workspace', () => {
+ const s=read('../src/app/api/references/upload/route.ts');
+ assert.match(s,/const session = readSession\(request\)/);
+ assert.match(s,/status: 401/);
+ assert.match(s,/readWorkspaceState\(session\.workspaceId\)/);
+ assert.match(s,/state\.references\.unshift\(asset\)/);
+});
+test('file reads require a session and enforce workspace ownership', () => {
+ const s=read('../src/app/api/files/[...slug]/route.ts');
+ assert.match(s,/const session = readSession\(request\)/);
+ assert.match(s,/status: 401/);
+ assert.match(s,/readWorkspaceState\(session\.workspaceId\)/);
+ assert.match(s,/if \(!owned\)/);
+});
