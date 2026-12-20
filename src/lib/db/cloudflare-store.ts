@@ -11,6 +11,8 @@ import type {
 } from '@/types/reel-gen';
 import { createWorkspaceClaimSignature } from '@/cloudflare/auth';
 import { hasDurableStore, hasR2Store, readDoc, writeDoc } from '@/lib/db/docs';
+import { buildD1StorageStatus, type CloudflareStatusInfo } from '@/lib/db/cloudflare-status';
+export type { CloudflareStatusInfo } from '@/lib/db/cloudflare-status';
 
 export interface WorkspaceStoreState {
   workspaceId: string;
@@ -30,22 +32,6 @@ export interface WorkspaceStoreState {
   };
 }
 
-export interface CloudflareStatusInfo {
-  mode:
-    | 'cloudflare_d1_connected_r2_unavailable'
-    | 'cloudflare_d1_connected_r2_bound_unverified'
-    | 'cloudflare_worker_configured_unverified'
-    | 'local_durable_fallback';
-  configured: boolean;
-  d1Connected: boolean;
-  r2Bound: boolean;
-  r2Verified: boolean;
-  provider: string;
-  workerApiUrl: string | null;
-  d1DatabaseName: string;
-  r2BucketName: string;
-  detail: string;
-}
 
 export function validateCloudflareWorkerUrl(urlString: string): { valid: boolean; reason?: string } {
   try {
@@ -70,25 +56,7 @@ export function validateCloudflareWorkerUrl(urlString: string): { valid: boolean
 export async function getDatabaseStatus(): Promise<CloudflareStatusInfo> {
   if (await hasDurableStore()) {
     const r2Bound = await hasR2Store();
-    return {
-      mode: r2Bound
-        ? 'cloudflare_d1_connected_r2_bound_unverified'
-        : 'cloudflare_d1_connected_r2_unavailable',
-      configured: true,
-      d1Connected: true,
-      r2Bound,
-      // A binding proves configuration only. No object read/write probe is run here.
-      r2Verified: false,
-      provider: r2Bound
-        ? 'Cloudflare D1 + R2 binding (R2 access unverified)'
-        : 'Cloudflare D1 (R2 media storage unavailable)',
-      workerApiUrl: null,
-      d1DatabaseName: 'reel-gen-db',
-      r2BucketName: r2Bound ? (process.env.CLOUDFLARE_R2_BUCKET || 'reel-gen-media') : '',
-      detail: r2Bound
-        ? 'Cloudflare D1 is connected and a MEDIA_BUCKET binding is present. R2 object access has not been verified; uploads and renders must not be marked operational until a real storage check passes.'
-        : 'Cloudflare D1 is connected. The application Worker has no MEDIA_BUCKET binding, so R2 media uploads and renders are unavailable. A configured bucket name alone does not prove R2 activation or access.',
-    };
+    return buildD1StorageStatus(r2Bound, process.env.CLOUDFLARE_R2_BUCKET || 'reel-gen-media');
   }
 
   const apiUrl = process.env.CLOUDFLARE_DB_API_URL || '';
