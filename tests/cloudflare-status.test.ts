@@ -11,7 +11,7 @@ test('D1-only configuration never reports R2 media storage as connected', () => 
   assert.equal(status.r2Verified, false);
   assert.equal(status.r2BucketName, '');
   assert.match(status.detail, /no MEDIA_BUCKET binding/i);
-  assert.doesNotMatch(status.provider, /D1 \\+ R2$/);
+  assert.notEqual(status.provider, 'Cloudflare D1 + R2');
 });
 
 test('R2 binding presence is reported as configured but not operationally verified', () => {
