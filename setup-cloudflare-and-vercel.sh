@@ -3,7 +3,7 @@
 # Default: read-only remote checks, then local CI. --apply: idempotent D1 migration.
 # --deploy-preview: after passing tests, deploy the existing app as a preview only.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")"
+cd "$(dirname "\${BASH_SOURCE[0]}")"
 export CLOUDFLARE_ACCOUNT_ID="b480ae61b407c6ba187c20329be391f9"
 DB_NAME="reel-gen-db"
 DB_ID="e2a1fd81-2709-42ca-8142-9fd69b2477c6"
@@ -41,38 +41,8 @@ if ! wrangler r2 bucket list; then
 fi
 echo "Checking deployed health Worker..."
 health_response="$(curl --silent --show-error --max-time 20 --write-out '\n%{http_code}' "$WORKER_URL/health")"
-health_status="${health_response##*
-echo "Running local verification gates..."
-npm ci
-npm run typecheck
-npm test
-npm run build
-if [ "$r2_ok" -eq 0 ]; then
-  echo "BLOCKED: R2 is not available. Application upload/export integration cannot be certified." >&2
-  exit 3
-fi
-if [ "$preview" -eq 1 ]; then
-  # Do not promote to production from this script: auth, R2 and real-media E2E must pass first.
-  vercel --yes
-fi
-echo "Preflight and local build passed. Full authenticated media E2E and production checks are still required."
-\n'}"
-health_body="${health_response%
-echo "Running local verification gates..."
-npm ci
-npm run typecheck
-npm test
-npm run build
-if [ "$r2_ok" -eq 0 ]; then
-  echo "BLOCKED: R2 is not available. Application upload/export integration cannot be certified." >&2
-  exit 3
-fi
-if [ "$preview" -eq 1 ]; then
-  # Do not promote to production from this script: auth, R2 and real-media E2E must pass first.
-  vercel --yes
-fi
-echo "Preflight and local build passed. Full authenticated media E2E and production checks are still required."
-\n'*}"
+health_status="\${health_response##*$'\n'}"
+health_body="\${health_response%$'\n'*}"
 node scripts/check-worker-health.mjs "$health_status" "$health_body"
 echo "Running local verification gates..."
 npm ci
