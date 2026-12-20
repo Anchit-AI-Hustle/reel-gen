@@ -70,6 +70,37 @@ export async function hasDurableStore(): Promise<boolean> {
   return (await getD1()) !== null;
 }
 
+function looksLikeR2Bucket(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false;
+  const bucket = value as { put?: unknown; get?: unknown; delete?: unknown };
+  return typeof bucket.put === 'function'
+    && typeof bucket.get === 'function'
+    && typeof bucket.delete === 'function';
+}
+
+/**
+ * Detects only whether an R2 binding is available to this Worker request.
+ * This is a configuration check, not proof that object operations succeed.
+ */
+export async function hasR2Store(): Promise<boolean> {
+  const fromWorkerEntry = (
+    globalThis as unknown as { __REELGEN_BINDINGS__?: { MEDIA_BUCKET?: unknown } }
+  ).__REELGEN_BINDINGS__?.MEDIA_BUCKET;
+  if (looksLikeR2Bucket(fromWorkerEntry)) return true;
+
+  const fromEnv = (process.env as unknown as { MEDIA_BUCKET?: unknown }).MEDIA_BUCKET;
+  if (looksLikeR2Bucket(fromEnv)) return true;
+
+  try {
+    const ctx = (await getCloudflareContext({ async: true })) as
+      | { env?: { MEDIA_BUCKET?: unknown } }
+      | undefined;
+    return looksLikeR2Bucket(ctx?.env?.MEDIA_BUCKET);
+  } catch {
+    return false;
+  }
+}
+
 function localDir(): string {
   return process.env.REEL_GEN_DATA_DIR || path.join(process.cwd(), '.reel-gen-data');
 }
