@@ -54,6 +54,8 @@ Baseline source: 9f985e3e6b38ab812375178e1739c1a7ddda898e. Production deployment
 | OPS-02 | Local Mac and GitHub synchronization | Device availability, git status and exact SHA, no overwrite | BLOCKED — Mac online and fetch completed; local main is 8 commits behind with a modified tsconfig.tsbuildinfo, so no checkout/pull/reset was attempted. |
 | REL-01 | Full CI, review, production SHA and custom-domain E2E | Exact commit workflow logs, deployment metadata and browser smoke | BLOCKED — CI passes, but Vercel status is Account is blocked; latest production deployment SHA is stale and no browser E2E was run. |
 
+| STOR-STATUS-01 | Status API distinguishes D1 connection, R2 binding presence, and actual R2 operation verification | `tests/cloudflare-status.test.ts`; Worker binding inspection; live R2 object-access test for operational PASS | CI PENDING on PR #26; live R2 object access BLOCKED by account activation error 10042. Binding presence alone is not operational verification. |
+
 ### Evidence record template
 
 For each execution append: gate ID; test name; UTC date; tested commit SHA; deployment ID or N/A; fixture/environment; PASS/FAIL/BLOCKED/NOT TESTED; evidence link; observed result; remaining action. Never carry a PASS to another SHA without justified retesting.
