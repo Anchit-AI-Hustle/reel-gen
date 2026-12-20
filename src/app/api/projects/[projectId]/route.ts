@@ -10,13 +10,16 @@ import {
 import { applyCopilotRevision, buildStoryTimeline } from '@/lib/story/highlight-engine';
 import { renderEdlToMp4 } from '@/lib/render/ffmpeg-worker';
 import type { ProcessingJobRecord, TimelineEdl } from '@/types/reel-gen';
+import { readSession } from '@/lib/session';
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ projectId: string }> }
 ) {
+  const session = readSession(request);
+  if (!session) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   const { projectId } = await context.params;
-  const state = await readWorkspaceState();
+  const state = await readWorkspaceState(session.workspaceId);
   const project = state.projects.find((p) => p.id === projectId);
   if (!project) {
     return NextResponse.json({ error: 'Project not found' }, { status: 404 });
@@ -29,9 +32,11 @@ export async function PATCH(
   context: { params: Promise<{ projectId: string }> }
 ) {
   try {
+    const session = readSession(request);
+    if (!session) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
     const { projectId } = await context.params;
     const body = await request.json();
-    const state = await readWorkspaceState();
+    const state = await readWorkspaceState(session.workspaceId);
     const project = state.projects.find((p) => p.id === projectId);
     if (!project) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
@@ -66,10 +71,12 @@ export async function POST(
   context: { params: Promise<{ projectId: string }> }
 ) {
   try {
+    const session = readSession(request);
+    if (!session) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
     const { projectId } = await context.params;
     const body = await request.json();
     const action = String(body.action || 'copilot');
-    const state = await readWorkspaceState();
+    const state = await readWorkspaceState(session.workspaceId);
     const project = state.projects.find((p) => p.id === projectId);
     if (!project || !project.currentEdl) {
       return NextResponse.json({ error: 'Project or timeline not found' }, { status: 404 });
