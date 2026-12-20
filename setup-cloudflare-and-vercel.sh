@@ -40,14 +40,40 @@ if ! wrangler r2 bucket list; then
   echo "R2 unavailable. Review subscription activation in https://dash.cloudflare.com/?to=/:account/r2/overview" >&2
 fi
 echo "Checking deployed health Worker..."
-health_response="$(curl --fail --silent --show-error --max-time 20 --write-out '\n%{http_code}' "$WORKER_URL/health")"
-health_status="${health_response##*$'\n'}"
-health_body="${health_response%$'\n'*}"
-if [ "$health_status" != "200" ]; then
-  echo "Health check failed: expected HTTP 200, received $health_status." >&2
-  exit 1
+health_response="$(curl --silent --show-error --max-time 20 --write-out '\n%{http_code}' "$WORKER_URL/health")"
+health_status="${health_response##*
+echo "Running local verification gates..."
+npm ci
+npm run typecheck
+npm test
+npm run build
+if [ "$r2_ok" -eq 0 ]; then
+  echo "BLOCKED: R2 is not available. Application upload/export integration cannot be certified." >&2
+  exit 3
 fi
-printf '%s' "$health_body" | node -e 'let body=""; process.stdin.on("data", chunk => body += chunk); process.stdin.on("end", () => { try { const health = JSON.parse(body); if (health.ok !== true || health.service !== "reel-gen-api") throw new Error("Unexpected health payload"); console.log("Health endpoint returned valid healthy JSON."); } catch (error) { console.error("Health check failed: expected JSON with ok=true and service=reel-gen-api."); process.exit(1); } });'
+if [ "$preview" -eq 1 ]; then
+  # Do not promote to production from this script: auth, R2 and real-media E2E must pass first.
+  vercel --yes
+fi
+echo "Preflight and local build passed. Full authenticated media E2E and production checks are still required."
+\n'}"
+health_body="${health_response%
+echo "Running local verification gates..."
+npm ci
+npm run typecheck
+npm test
+npm run build
+if [ "$r2_ok" -eq 0 ]; then
+  echo "BLOCKED: R2 is not available. Application upload/export integration cannot be certified." >&2
+  exit 3
+fi
+if [ "$preview" -eq 1 ]; then
+  # Do not promote to production from this script: auth, R2 and real-media E2E must pass first.
+  vercel --yes
+fi
+echo "Preflight and local build passed. Full authenticated media E2E and production checks are still required."
+\n'*}"
+node scripts/check-worker-health.mjs "$health_status" "$health_body"
 echo "Running local verification gates..."
 npm ci
 npm run typecheck
