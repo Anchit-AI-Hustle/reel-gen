@@ -168,3 +168,51 @@ This entry supersedes only the preview-availability and local-device observation
 - The public browser reader could not load either the custom domain or preview URL; direct HTTP checks above used the authorized Mac. Interactive browser E2E remains NOT TESTED.
 
 Release remains NO-GO. Provider OAuth and recursive imports, arbitrary file/archive handling, labeled subject identity fixtures and measured temporal matching, strict real-footage constraints, authenticated cross-tenant and cross-session D1 tests, private R2 upload/download, production FFmpeg render plus FFprobe/visual/audio inspection, and exhaustive responsive route/control E2E remain NOT TESTED or BLOCKED. No feature is promoted based on HTTP 200, synthetic tests, schema inspection or documentation CI.
+
+
+## QA iteration — 2026-12-22 04:03 IST (Asia/Kolkata)
+
+This entry records a fresh connected-app and Mac verification. It does not certify product release.
+
+### Repository, PR and CI evidence
+
+- Default branch remains `main` at `e9489284ce38f1916ddbc49d56c25913813aa1a7` (fresh Mac `git fetch --prune origin`).
+- PR #1 is CLOSED and MERGED; its Nov 26 merge remains an interim consent/fail-closed reference safeguard, not a complete visual identity engine.
+- Fresh open-PR inventory: #21–#30. Relevant active drafts: #25 (project/media API sessions), #26 (truthful D1/R2 status), #27 (Access-aware health preflight), #28 (Node 24 Actions), #29 (executable setup script), #30 (verified sessions for cloud OAuth routes).
+- PR #29 current remote head: `2f7e46864dff6d12f9cedb70f21efd31615e856b`; exact-head GitHub Actions run [50736458916](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50736458916) completed SUCCESS. The `verify` job [156561702933](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50736458916/job/156561702933) passed executable-mode and shell syntax, merge-marker, D1 migration, dependency audit, typecheck, test, FFmpeg and production build steps. Its log still warns that checkout@v4 and setup-node@v4 use the Node 20 action runtime.
+- PR #30 exact-head run [50881850928](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50881850928), job [157055209409](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50881850928/job/157055209409), completed SUCCESS with 27 recorded workflow steps; build generated 21/21 static pages. The job log has the same Node 20 action deprecation warning. This is CI evidence, not authenticated provider E2E.
+- PR #28 exact-head run [50715235410](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50715235410) completed SUCCESS.
+- PR #29 and #30 review-list queries returned zero submitted reviews. Both remain drafts. No PR was merged.
+- PR #29 branch commit and worktree were reconciled with `git ls-remote`: local worktree HEAD and remote PR head both `2f7e46864dff6d12f9cedb70f21efd31615e856b`.
+
+### Mac execution and setup preflight
+
+- Anchits-Mac is ONLINE.
+- Primary checkout `/Users/anchittandon/reel-gen`: HEAD `498c1d9782bc93cbadab52796441bec1eb1d7ed7`; remote main `e9489284ce38f1916ddbc49d56c25913813aa1a7`; 0 ahead / 22 behind. Existing modified `tsconfig.tsbuildinfo` preserved.
+- PR #29 isolated worktree `/tmp/reel-gen-setup-mode-qa`: HEAD matches remote PR #29; existing modified `tsconfig.tsbuildinfo` preserved.
+- On PR #29 worktree, `test -x setup-cloudflare-and-vercel.sh` PASS (mode `100755`); `bash -n setup-cloudflare-and-vercel.sh` PASS.
+- Re-ran `npm test`: 36 JavaScript tests + 23 TypeScript tests = 59 passed, zero failures/skips. This included a real local FFmpeg H.264/AAC MP4 fixture and FFprobe assertions, strict synthetic reference/constraint tests, D1 migration SQLite tests and tenant-key storage unit tests. Then `npm run typecheck` PASS and `npm run build` PASS (21/21 static pages).
+- The same executable test on main still FAILS: mode `100644`, `test -x` exit 1; `bash -n` passes. PR #29 is the existing minimal correction; no duplicate patch was created.
+- The PR #29 default preflight still stops at the Vercel project-link guard. It needs authorized `vercel link` to the existing project in that isolated checkout. No account login, project creation, deployment or credential exposure was attempted.
+
+### Cloudflare and Vercel
+
+- Read-only D1 Studio table inventory returned 21 tables for `reel-gen-db` (`e2a1fd81-2709-42ca-8142-9fd69b2477c6`). Schema inventory does not prove tenant-safe query execution or durable cross-session round trips.
+- Fresh read-only R2 bucket list GET returned HTTP 403, Cloudflare error 10042: “Please enable R2 through the Cloudflare Dashboard.” Account-owner activation/entitlement is required. No subscription, checkout or paid activation was attempted.
+- Fresh deployed Worker architecture query for `reel-gen-api` found its D1 `DB` binding and workers.dev endpoint, but no R2 binding. Worker logs and traces are disabled. Deployed Worker version is 100% on version `af6736f4-9b12-4b24-88e3-e8c2cd84972e`; deployment `cedd271c-3e12-4295-a21b-e9b96dd0b0d3` was created 2026-11-24. This health/API architecture does not prove a complete media service.
+- Vercel production deployment listing (project `prj_efOs4Q6F6m2pczlNQpQDVeI6iwbM`) returned latest deployment `dpl_7AUfkPY3utcf8C382tT2zLDj2a1Z`, READY, built from stale SHA `5af14fc0c70e7beaa453362bdc410ec6683323fc`, not current main. Combined status for main and PR #29/#30 still reports Vercel failure with `Account is blocked`. Account/team owner must resolve the restriction; no deployment was promoted.
+- Custom-domain read-only Mac requests: homepage HTTP 200; unauthenticated `/api/state` HTTP 401; Worker `/health` HTTP 302 to Cloudflare Access. The 302 is an auth challenge, not health success. No bypass or credentials were used.
+
+### Public provider status checked 2026-12-22
+
+- Vercel official status history: Dec 21 lists no incidents; the Dec 20 elevated CDN/function errors were resolved at 23:29 UTC, and the Dec 21 Blob API latency incident (13:38–13:52 UTC) is listed as resolved. [Vercel status](https://www.vercel-status.com/history).
+- Cloudflare official services page currently lists Workers as Degraded while D1 and R2 are Operational at platform level. [Cloudflare service status](https://www.cloudflarestatus.com/services). Platform status does not resolve this account's R2 error 10042.
+
+### Acceptance state
+
+- PASS: PR #29 exact-head CI; local PR #29 executable bit; shell syntax; 59 local tests; typecheck; production build; D1 table inventory; homepage reachability.
+- FAIL on main: setup script executable bit (`100644`).
+- BLOCKED: R2 entitlement; Vercel account deployment restriction; authenticated Vercel project linking for isolated preflight.
+- NOT TESTED: real provider OAuth/account chooser and recursive imports; authenticated cross-tenant and cross-session live D1 round trips; private R2 object operations; real labeled subject identity/temporal fixtures with measured precision, recall and overlap; full production FFmpeg render, FFprobe and visual/audio inspection; full responsive keyboard/touch browser E2E and exhaustive live route/control state inventory.
+
+No local checkout was reset, cleaned, pulled or merged. No production deployment, paid resource, data mutation or security bypass occurred. Release remains NO-GO.
