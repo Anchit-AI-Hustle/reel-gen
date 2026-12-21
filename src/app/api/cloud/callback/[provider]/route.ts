@@ -70,6 +70,12 @@ export async function GET(
   }
 
   const statePayload = verifyOAuthStateCookie(rawStateCookie);
+  if (statePayload && (statePayload.userId !== session.userId || statePayload.workspaceId !== session.workspaceId)) {
+    return redirectToDrives(baseUrl, {
+      error: 'The signed-in account or workspace changed during cloud authorization. Please reconnect the account.',
+    });
+  }
+
   if (!statePayload || statePayload.state !== returnedState) {
     return redirectToDrives(baseUrl, {
       error: 'OAuth state verification failed (possible expired session or CSRF mismatch). Please try again.',

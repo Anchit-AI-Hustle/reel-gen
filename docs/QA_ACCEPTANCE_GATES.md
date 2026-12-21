@@ -181,3 +181,14 @@ PR #29 exact-head run [50736458916](https://github.com/Anchit-AI-Hustle/reel-gen
 The Vercel combined status for PR #30 reports `Account is blocked`; Vercel's official status page reports no incident on Dec 21, 2026. Cloudflare's official status page reports no major incidents but 3 active issues; Workers are listed degraded, while R2 and D1 are operational as public services. Account-level R2 entitlement remains independently blocked.
 
 The exhaustive route/control inventory, authenticated provider account lifecycle, real cloud file imports, arbitrary file/archive handling, consented labeled subject-matching fixtures with measured temporal metrics, strict real-footage constraints, live cross-tenant D1 round trips, private R2 object operations, production FFmpeg artifact inspection and responsive authenticated browser E2E remain NOT TESTED or BLOCKED. A green local build, schema inventory, unauthenticated HTTP smoke or Worker health response is not product acceptance.
+
+### AUTH-02 correction refinement (2026-12-21 14:37 IST)
+
+The OAuth state cookie is now also bound to the initiating `userId` and `workspaceId`, and the callback compares both against the current verified session before exchanging the authorization code. This prevents a session/workspace switch during the provider round trip from attaching the returned credentials to a different signed-in workspace.
+
+- Updated implementation and contract tests on the PR #30 branch; exact code commit to be recorded after push.
+- Targeted contract tests: 4/4 passed, including signed-state user/workspace binding and ordering before token exchange.
+- Full local test suite: 36 JavaScript + 27 TypeScript = 63 passed, zero failures/skips.
+- TypeScript typecheck passed; production build passed after the OAuth binding code change and generated 21/21 static pages.
+- The local unauthenticated HTTP checks above remain valid for the route-guard behavior. No provider OAuth credentials or authenticated cross-tenant fixtures were used.
+- Exact-head CI for the final follow-up commit must be checked separately; the earlier PR #30 workflow on the prior code SHA is not carried forward as a PASS.

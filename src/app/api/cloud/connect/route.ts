@@ -82,6 +82,8 @@ export async function POST(request: Request) {
       providerId: oauthCfg.providerId as Exclude<CloudProviderId, 's3' | 's3_compatible'>,
       clientId,
       requestUrl: request.url,
+      userId: session.userId,
+      workspaceId: session.workspaceId,
     });
 
     const response = NextResponse.json({
