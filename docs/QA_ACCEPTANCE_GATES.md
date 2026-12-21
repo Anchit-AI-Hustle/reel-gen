@@ -174,7 +174,7 @@ Release remains NO-GO. Provider OAuth and recursive imports, arbitrary file/arch
 | R2-01 | Read-only Cloudflare GET `/accounts/{account_id}/r2/buckets` | Account `b480ae61b407c6ba187c20329be391f9`; Worker deployment `cedd271c-3e12-4295-a21b-e9b96dd0b0d3` | BLOCKED: HTTP 403, error 10042 (R2 subscription entitlement missing). Deployed Worker architecture exposes D1 binding `DB` but no R2 binding; Worker logs/traces disabled. No checkout or activation attempted. |
 | DB-01 | Read-only D1 table inventory | Database `e2a1fd81-2709-42ca-8142-9fd69b2477c6` | PASS for schema inventory only: 21 application tables. Not evidence of authenticated application round trips, cross-session persistence or tenant isolation. |
 | OPS-02 | Authorized Mac and source synchronization | Mac `Anchits-Mac`; primary checkout `498c1d9782bc93cbadab52796441bec1eb1d7ed7`; fetched `origin/main` `e9489284ce38f1916ddbc49d56c25913813aa1a7` | BLOCKED for primary checkout update: it is 22 commits behind and has modified `tsconfig.tsbuildinfo`; no checkout, reset, clean or pull performed. A separate worktree was created from fetched origin/main for this fix. |
-| GOV-01 | Review and branch protection | PR #30, head `9e6074ed637bf311b529d1a42e37c3bf516b4c66` | BLOCKED: PR #30 is draft with no independent reviews. Repository metadata indicates `main` is not protected; admin must configure required reviews/checks. |
+| GOV-01 | Review and branch protection | PR #30, head `6022746ebc1e420ef19c41225d0f23e867cd306e` | BLOCKED: PR #30 is draft with no independent reviews. Repository metadata indicates `main` is not protected; admin must configure required reviews/checks. |
 
 PR #29 exact-head run [50736458916](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50736458916) passed all 27 steps, but its actual log contains a Node.js 20 deprecation warning for checkout@v4 and setup-node@v4. PR #28 exact-head run [50715235410](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/50715235410) passed all 27 steps using checkout@v6 and setup-node@v7. PR #1 remains closed and merged at `14d88b3b948f9ab3c95ed08313e2c1bc0ee97d84`.
 
@@ -186,7 +186,7 @@ The exhaustive route/control inventory, authenticated provider account lifecycle
 
 The OAuth state cookie is now also bound to the initiating `userId` and `workspaceId`, and the callback compares both against the current verified session before exchanging the authorization code. This prevents a session/workspace switch during the provider round trip from attaching the returned credentials to a different signed-in workspace.
 
-- Updated implementation and contract tests on the PR #30 branch; exact code commit to be recorded after push.
+- Implementation and contract-test commit: `6022746ebc1e420ef19c41225d0f23e867cd306e` (PR #30 head at this evidence update).
 - Targeted contract tests: 4/4 passed, including signed-state user/workspace binding and ordering before token exchange.
 - Full local test suite: 36 JavaScript + 27 TypeScript = 63 passed, zero failures/skips.
 - TypeScript typecheck passed; production build passed after the OAuth binding code change and generated 21/21 static pages.
