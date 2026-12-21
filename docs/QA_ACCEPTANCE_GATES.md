@@ -58,6 +58,12 @@ Baseline source: 9f985e3e6b38ab812375178e1739c1a7ddda898e. Production deployment
 
 For each execution append: gate ID; test name; UTC date; tested commit SHA; deployment ID or N/A; fixture/environment; PASS/FAIL/BLOCKED/NOT TESTED; evidence link; observed result; remaining action. Never carry a PASS to another SHA without justified retesting.
 
+### Execution evidence — 2026-12-21
+
+| Gate | Test / environment | Tested SHA | Deployment ID | Result / evidence | Remaining action |
+|---|---|---|---|---|---|
+| OPS-01 | `test -x setup-cloudflare-and-vercel.sh`; `bash -n setup-cloudflare-and-vercel.sh`; direct script invocation on connected macOS | `ca5808f5b909a73fdaa517bd95ea6e8c8057928f` | N/A | PASS: executable bit is tracked as `100755`; shell syntax passes. `npm ci`, `npm run typecheck`, `npm test` (36 JS + 23 TS, zero failures/skips), and `npm run build` (21/21 static pages) passed locally. Direct invocation starts but stops at the intended Vercel project identity guard because this isolated worktree has no `.vercel/project.json`. | Link this checkout to the existing Vercel project only after authorized project access is available; rerun non-mutating preflight. R2 activation remains separately blocked by Cloudflare error 10042; no checkout was entered. |
+
 ### Inventory expansion rule
 
 The table is a seed, not an exhaustive inventory. Enumerate every actual route, API method, visible and keyboard-accessible control, modal, input, upload, setting, timeline operation and output from source and browser inspection. Assign stable IDs and map each to tests for empty/loading/success/error/disabled/permission/timeout/retry states where applicable. Record inapplicable states with rationale. Include accessibility, touch, keyboard focus and all viewport sizes. A missing inventory entry or unexecuted required test blocks release. Record real-world recognition limits separately from fixture results.
