@@ -343,3 +343,27 @@ Fresh exact-head checks after the 18:03 snapshot. This update supersedes earlier
 Public status checked 2026-12-22: Cloudflare's status page reports no major incident; its history shows Mumbai (BOM) maintenance completed at 10:45 UTC, while Chicago (ORD) maintenance was still in progress at 09:30 UTC. R2 is listed operational in the service catalog. These public status observations do not change the account-specific R2 10042 response. Sources: https://www.cloudflarestatus.com/ and https://www.cloudflarestatus.com/history.
 
 Release remains NO-GO. The latest documentation-head CI is green, but PR #32 still lacks independent review. Main's Vercel deployment is absent for the exact SHA, R2 is not enabled, and local worktrees are not synchronized. Provider OAuth/imports, consented labeled subject-matching metrics, strict real-footage constraints, tenant-isolated application persistence, private R2 transfers, production FFmpeg/FFprobe and audiovisual inspection, preview/edit/download browser E2E and exhaustive route/control coverage remain NOT TESTED or BLOCKED.
+
+
+## Scheduled evidence refresh (2026-12-22 20:03 IST)
+
+| Gate | Test / environment | Exact SHA / deployment | Result |
+|---|---|---|---|
+| CI-01 | GitHub Actions workflow `51070920092`, job `157690983470` on PR #32 | `25e75f52679284e0f7eeb819b585a729d2d5f558`; no production deployment | PASS: all 27 recorded steps succeeded, including shell syntax, conflict-marker scan, D1 migration validation, production dependency audit, TypeScript, unit/D1/R2/constraint/reference/FFmpeg MP4 tests, and Next.js production build (21/21 static pages). Job log warns checkout@v4 and setup-node@v4 are still Node 20 actions; PR #28's Node 24 migration remains separate and unmerged. |
+| REL-01 | GitHub combined status on current main | `00fe3d1bcb95afdabc536d65a46303038871c560` | FAIL for Vercel check: `Account is blocked`. GitHub main workflow is successful; the Vercel check is independently failing. |
+| GOV-01 | PR #32 review submissions | PR #32 head `25e75f52679284e0f7eeb819b585a729d2d5f558` | BLOCKED: no independent review submissions. Review query also returned no reviews for PRs #22–32. Repository branch protection remains reported as disabled in the existing governance evidence; required check enforcement is not verified. |
+| R2-01 | Authenticated read-only Cloudflare GET `/accounts/{account_id}/r2/buckets` | Account `b480ae61b407c6ba187c20329be391f9`; no deployment | BLOCKED: HTTP 403, error 10042. Cloudflare's R2 error-code documentation, last updated Dec 15 2026, identifies 10042 as `NotEntitled` and says an R2 subscription is required. No subscription, checkout, bucket creation, or token creation attempted. |
+| OPS-02 | Anchits-Mac read-only `git status`, `git rev-parse`, `git rev-list`, `git worktree list` | Local main `498c1d9782bc93cbadab52796441bec1eb1d7ed7`; fetched origin/main `00fe3d1bcb95afdabc536d65a46303038871c560` | BLOCKED: primary checkout 0 ahead / 29 behind with modified `tsconfig.tsbuildinfo`. Worktree registry shows separate Node 24, OAuth, dependency-security, PR20, PR27, setup and historical QA worktrees, plus Paperclip at `e6e53ff146e523fe9b2bd1e13e6d23032e7603c0`. No checkout, reset, clean, pull or merge performed. |
+| PROD-HTTP | Public web fetch of `https://reel-gen.anchit-tandon.com` | Production deployment metadata still lists `dpl_7AUfkPY3utcf8C382tT2zLDj2a1Z`, SHA `5af14fc0c70e7beaa453362bdc410ec6683323fc` | NOT TESTED: public web reader could not access the custom domain. Vercel production deployment list still returns only the stale READY deployment; no deployment for current main SHA. No browser E2E claimed. |
+
+### Current PR inventory and review
+
+GitHub open PR query returned #22–32 (11 open). PR #1 remains closed and merged at `14d88b3b948f9ab3c95ed08313e2c1bc0ee97d84`; PR #21 remains merged. Review-submission queries for PRs #22–32 returned empty arrays. PR #32 remains a draft based on current main `00fe3d1bcb95afdabc536d65a46303038871c560`; it is documentation-only and its latest verified head is the SHA above.
+
+### Public service status checked 2026-12-22
+
+Cloudflare status reports no major incidents and two active issues; R2 is shown operational. Vercel status reports all systems operational and no incidents on Dec 22. These public status results do not resolve account-specific R2 entitlement or Vercel project deployment blocking.
+
+### Product acceptance remains unchanged
+
+Real provider OAuth and recursive cloud import; authenticated tenant-isolation E2E; consented labeled subject-matching fixtures; strict constraints on actual source intervals; live D1 cross-session round trip; private R2 object operations; production FFmpeg output plus FFprobe and audiovisual inspection; timeline persistence/download; and responsive keyboard/touch browser E2E remain NOT TESTED or BLOCKED as recorded above. A synthetic FFmpeg CI test and successful static build are not production-media acceptance.
