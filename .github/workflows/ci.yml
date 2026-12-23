@@ -48,9 +48,12 @@ jobs:
           }
           console.log('No Supabase packages or runtime imports found.');
           CHECK
-      - name: Check setup shell syntax
+      - name: Check setup script executable mode and shell syntax
         run: |
-          if [ -f setup-cloudflare-and-vercel.sh ]; then bash -n setup-cloudflare-and-vercel.sh; fi
+          if [ -f setup-cloudflare-and-vercel.sh ]; then
+            test -x setup-cloudflare-and-vercel.sh
+            bash -n setup-cloudflare-and-vercel.sh
+          fi
       - name: Reject committed merge conflict markers
         run: |
           if git grep -nE '^(<{7} |={7}$|>{7} )' -- '*.ts' '*.tsx' '*.js' '*.mjs' '*.yml' '*.yaml' '*.sql' '*.sh' '*.json' '*.toml'; then
