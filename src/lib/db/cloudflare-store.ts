@@ -11,7 +11,9 @@ import type {
   ReferenceAsset,
 } from '@/types/reel-gen';
 import { createWorkspaceClaimSignature } from '@/cloudflare/auth';
-import { hasDurableStore, readDoc, writeDoc } from '@/lib/db/docs';
+import { hasDurableStore, hasR2Store, readDoc, writeDoc } from '@/lib/db/docs';
+import { buildD1StorageStatus, type CloudflareStatusInfo } from '@/lib/db/cloudflare-status';
+export type { CloudflareStatusInfo } from '@/lib/db/cloudflare-status';
 
 export interface WorkspaceStoreState {
   workspaceId: string;
@@ -32,15 +34,6 @@ export interface WorkspaceStoreState {
   };
 }
 
-export interface CloudflareStatusInfo {
-  mode: 'cloudflare_d1_r2_connected' | 'local_durable_fallback';
-  configured: boolean;
-  provider: 'Cloudflare D1 + Workers + R2';
-  workerApiUrl: string | null;
-  d1DatabaseName: string;
-  r2BucketName: string;
-  detail: string;
-}
 
 export function validateCloudflareWorkerUrl(urlString: string): { valid: boolean; reason?: string } {
   try {
@@ -64,16 +57,8 @@ export function validateCloudflareWorkerUrl(urlString: string): { valid: boolean
 
 export async function getDatabaseStatus(): Promise<CloudflareStatusInfo> {
   if (await hasDurableStore()) {
-    return {
-      mode: 'cloudflare_d1_r2_connected',
-      configured: true,
-      provider: 'Cloudflare D1 + Workers + R2',
-      workerApiUrl: null,
-      d1DatabaseName: 'reel-gen-db',
-      r2BucketName: process.env.CLOUDFLARE_R2_BUCKET || 'reel-gen-media',
-      detail:
-        'Workspace state, accounts and drive connections are stored in Cloudflare D1 (reel-gen-db). Media files still need R2 before uploads and renders can be served.',
-    };
+    const r2Bound = await hasR2Store();
+    return buildD1StorageStatus(r2Bound, process.env.CLOUDFLARE_R2_BUCKET || 'reel-gen-media');
   }
 
   const apiUrl = process.env.CLOUDFLARE_DB_API_URL || '';
@@ -84,6 +69,9 @@ export async function getDatabaseStatus(): Promise<CloudflareStatusInfo> {
     return {
       mode: 'local_durable_fallback',
       configured: false,
+      d1Connected: false,
+      r2Bound: false,
+      r2Verified: false,
       provider: 'Cloudflare D1 + Workers + R2',
       workerApiUrl: null,
       d1DatabaseName: 'reel-gen-db',
@@ -98,6 +86,9 @@ export async function getDatabaseStatus(): Promise<CloudflareStatusInfo> {
     return {
       mode: 'local_durable_fallback',
       configured: false,
+      d1Connected: false,
+      r2Bound: false,
+      r2Verified: false,
       provider: 'Cloudflare D1 + Workers + R2',
       workerApiUrl: null,
       d1DatabaseName: 'reel-gen-db',
@@ -107,13 +98,16 @@ export async function getDatabaseStatus(): Promise<CloudflareStatusInfo> {
   }
 
   return {
-    mode: 'cloudflare_d1_r2_connected',
+    mode: 'cloudflare_worker_configured_unverified',
     configured: true,
-    provider: 'Cloudflare D1 + Workers + R2',
+    d1Connected: false,
+    r2Bound: false,
+    r2Verified: false,
+    provider: 'Cloudflare Worker (configuration present; capabilities unverified)',
     workerApiUrl: apiUrl,
     d1DatabaseName: 'reel-gen-db',
     r2BucketName: r2Bucket,
-    detail: `Connected to Cloudflare Worker API (${apiUrl}) with D1 (reel-gen-db) and R2 (${r2Bucket}).`,
+    detail: 'Cloudflare Worker URL and token are configured (' + apiUrl + '), but D1 and R2 capabilities have not been verified. Do not report media storage or rendering as connected based on configuration alone.',
   };
 }
 
