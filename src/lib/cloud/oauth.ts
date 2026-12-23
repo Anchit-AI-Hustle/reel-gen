@@ -79,7 +79,7 @@ export const OAUTH_PROVIDER_CONFIGS: Record<
   },
 };
 
-export const OAUTH_STATE_COOKIE_NAME = 'reelgen_oauth_state';
+export const OAUTH_STATE_COOKIE_NAME = 'oauth_state';
 
 export function getOAuthConfig(providerId: CloudProviderId): OAuthProviderConfig | null {
   if (providerId === 's3' || providerId === 's3_compatible') return null;
@@ -160,7 +160,7 @@ export function buildOAuthAuthorizationRequest(params: {
   signedStateCookie: string;
 } {
   const cfg = OAUTH_PROVIDER_CONFIGS[params.providerId];
-  const state = crypto.randomBytes(16).toString('hex');
+  const state = crypto.randomBytes(32).toString('hex');
   const { codeVerifier, codeChallenge } = generatePkcePair();
   const redirectUri = getProviderRedirectUri(params.providerId, params.requestUrl)!;
 

@@ -30,6 +30,12 @@ interface StoredUser {
 const USERS_DOC_KEY = 'users';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
 
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
+
 function appUrl(request: Request): string {
   return (process.env.APP_URL || new URL(request.url).origin).replace(/\/+$/, '');
 }
@@ -58,7 +64,16 @@ export async function GET(request: Request) {
 
   const code = url.searchParams.get('code');
   const returnedState = url.searchParams.get('state');
-  if (!code || !returnedState || !stored || stored.state !== returnedState) {
+  if (!returnedState || !stored || !safeEqual(stored.state, returnedState)) {
+    const res = NextResponse.json(
+      { error: 'Invalid or missing OAuth state parameter.' },
+      { status: 403 }
+    );
+    res.cookies.set(OAUTH_STATE_COOKIE, '', { ...sessionCookieOptions(0), maxAge: 0 });
+    return res;
+  }
+
+  if (!code) {
     return back(request, '/drives', {
       error: 'Google sign-in could not be verified. Please try again.',
     });

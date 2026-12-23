@@ -15,6 +15,12 @@ import {
   writeWorkspaceState,
 } from '@/lib/db/cloudflare-store';
 
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
+
 function parseCookie(request: Request, name: string): string | null {
   const header = request.headers.get('cookie') || '';
   const match = header.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
@@ -57,16 +63,40 @@ export async function GET(
   const returnedState = url.searchParams.get('state');
   const rawStateCookie = parseCookie(request, OAUTH_STATE_COOKIE_NAME);
 
-  if (!code || !returnedState || !rawStateCookie) {
-    return redirectToDrives(baseUrl, {
-      error: 'Missing OAuth authorization code or expired sign-in state. Please try connecting again.',
+  if (!returnedState || !rawStateCookie) {
+    const res = NextResponse.json(
+      { error: 'Invalid or missing OAuth state parameter.' },
+      { status: 403 }
+    );
+    res.cookies.set(OAUTH_STATE_COOKIE_NAME, '', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 0,
     });
+    return res;
   }
 
   const statePayload = verifyOAuthStateCookie(rawStateCookie);
-  if (!statePayload || statePayload.state !== returnedState) {
+  if (!statePayload || !safeEqual(statePayload.state, returnedState)) {
+    const res = NextResponse.json(
+      { error: 'OAuth state verification failed.' },
+      { status: 403 }
+    );
+    res.cookies.set(OAUTH_STATE_COOKIE_NAME, '', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 0,
+    });
+    return res;
+  }
+
+  if (!code) {
     return redirectToDrives(baseUrl, {
-      error: 'OAuth state verification failed (possible expired session or CSRF mismatch). Please try again.',
+      error: 'Missing OAuth authorization code. Please try connecting again.',
     });
   }
 
