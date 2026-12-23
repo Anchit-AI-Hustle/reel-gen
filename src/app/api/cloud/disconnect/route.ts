@@ -4,15 +4,18 @@ import {
   readWorkspaceState,
   writeWorkspaceState,
 } from '@/lib/db/cloudflare-store';
-import { sessionWorkspaceId } from '@/lib/session';
+import { readSession } from '@/lib/session';
 
 export async function POST(request: Request) {
+  const session = readSession(request);
+  if (!session) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+
   try {
     const body = await request.json();
     const connectionId = String(body.connectionId || '');
     const providerId = String(body.providerId || '');
 
-    const state = await readWorkspaceState(sessionWorkspaceId(request));
+    const state = await readWorkspaceState(session.workspaceId);
     const existing = state.sourceConnections || [];
     const target = existing.find(
       (c) => (connectionId && c.id === connectionId) || (providerId && c.provider === providerId)

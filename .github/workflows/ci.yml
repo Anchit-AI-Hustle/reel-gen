@@ -10,10 +10,10 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg sqlite3
@@ -48,9 +48,12 @@ jobs:
           }
           console.log('No Supabase packages or runtime imports found.');
           CHECK
-      - name: Check setup shell syntax
+      - name: Check setup script executable mode and shell syntax
         run: |
-          if [ -f setup-cloudflare-and-vercel.sh ]; then bash -n setup-cloudflare-and-vercel.sh; fi
+          if [ -f setup-cloudflare-and-vercel.sh ]; then
+            test -x setup-cloudflare-and-vercel.sh
+            bash -n setup-cloudflare-and-vercel.sh
+          fi
       - name: Reject committed merge conflict markers
         run: |
           if git grep -nE '^(<{7} |={7}$|>{7} )' -- '*.ts' '*.tsx' '*.js' '*.mjs' '*.yml' '*.yaml' '*.sql' '*.sh' '*.json' '*.toml'; then

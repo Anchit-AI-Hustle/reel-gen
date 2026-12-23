@@ -8,7 +8,7 @@ import {
   resolveCallbackBaseUrl,
   verifyOAuthStateCookie,
 } from '@/lib/cloud/oauth';
-import { sessionWorkspaceId } from '@/lib/session';
+import { readSession } from '@/lib/session';
 import {
   appendActivity,
   readWorkspaceState,
@@ -43,6 +43,12 @@ export async function GET(
 ) {
   const { provider: callbackSlug } = await context.params;
   const baseUrl = resolveCallbackBaseUrl(request.url);
+  const session = readSession(request);
+  if (!session) {
+    return redirectToDrives(baseUrl, {
+      error: 'Your session has expired. Please sign in and reconnect the cloud account.',
+    });
+  }
   const url = new URL(request.url);
 
   const oauthError = url.searchParams.get('error');
@@ -64,6 +70,12 @@ export async function GET(
   }
 
   const statePayload = verifyOAuthStateCookie(rawStateCookie);
+  if (statePayload && (statePayload.userId !== session.userId || statePayload.workspaceId !== session.workspaceId)) {
+    return redirectToDrives(baseUrl, {
+      error: 'The signed-in account or workspace changed during cloud authorization. Please reconnect the account.',
+    });
+  }
+
   if (!statePayload || statePayload.state !== returnedState) {
     return redirectToDrives(baseUrl, {
       error: 'OAuth state verification failed (possible expired session or CSRF mismatch). Please try again.',
@@ -95,7 +107,7 @@ export async function GET(
       clientSecret,
     });
 
-    const state = await readWorkspaceState(sessionWorkspaceId(request));
+    const state = await readWorkspaceState(session.workspaceId);
     const connections = state.sourceConnections || [];
     const now = new Date().toISOString();
     const existingIdx = connections.findIndex(
