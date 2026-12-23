@@ -100,6 +100,12 @@ export async function GET(
     return res;
   }
 
+  if (statePayload.userId !== session.userId || statePayload.workspaceId !== session.workspaceId) {
+    return redirectToDrives(baseUrl, {
+      error: 'The signed-in account or workspace changed during cloud authorization. Please reconnect the account.',
+    });
+  }
+
   if (!code) {
     return redirectToDrives(baseUrl, {
       error: 'Missing OAuth authorization code. Please try connecting again.',
