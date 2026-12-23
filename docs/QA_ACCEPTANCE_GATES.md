@@ -510,3 +510,22 @@ No new application-code defect was reproduced; no speculative product patch was 
 Public status checked 2026-12-23: Vercel official status reports all systems operational; Dec 20 CDN/function and Dec 21 Blob incidents are resolved ([Vercel status](https://vercel.statuspage.io/)). Cloudflare reports no major incidents but two active issues ([Cloudflare status](https://www.cloudflarestatus.com/)). Platform-wide status does not resolve the project-specific Vercel account restriction or R2 entitlement.
 
 No new application-code defect was reproduced in this run. The OAuth correction remains in open PR #30 with exact-head CI success but no independent review and mergeability false. No speculative code patch, merge or production deployment was made. Release remains NO-GO.
+
+
+## Scheduled evidence refresh — 2026-12-23 10:03 IST
+
+| Gate | Test / environment | Exact SHA / deployment | Result |
+|---|---|---|---|
+| REPO-01 | GitHub repository API; main commit; all open PRs; PR #1 | Main `00fe3d1bcb95afdabc536d65a46303038871c560` | PASS: 11 open PRs #22–32, and all currently target main (the earlier stale-base observation is no longer current). PR #1 confirmed CLOSED/MERGED at `14d88b3b948f9ab3c95ed08313e2c1bc0ee97d84`. PR #32 is open/draft, mergeable=true, head `40386759d67fc96e1ae8af51ac2e2433c83c0837`; no submitted reviews. |
+| CI-PR32 | Exact-head PR workflow [51238989089](https://github.com/Anchit-AI-Hustle/reel-gen/actions/runs/51238989089), job 158270526203; decoded job log | PR #32 head `40386759d67fc96e1ae8af51ac2e2433c83c0837` | PASS: job completed successfully; shell syntax, D1 migrations, dependency audit, TypeScript, tests and Next.js build passed. Log reports 23 tests, 0 failures, 0 skipped; 21/21 static pages generated. Node 20 action warning remains (checkout@v4/setup-node@v4). This is CI evidence, not real-media/browser acceptance. |
+| CI-PUSH-QA | GitHub push-event workflow lookup | `40386759d67fc96e1ae8af51ac2e2433c83c0837` | NOT RUN: no push-event workflow returned; the successful PR workflow above is the qualifying CI evidence. |
+| VERCEL-01 | Vercel production deployment list and GitHub combined status | Project `prj_efOs4Q6F6m2pczlNQpQDVeI6iwbM`; latest listed production deployment `dpl_7AUfkPY3utcf8C382tT2zLDj2a1Z` | BLOCKED: only three historical production deployments returned; newest is READY but source SHA `5af14fc0c70e7beaa453362bdc410ec6683323fc`, stale versus main. QA commit combined status has Vercel failure “Account is blocked”. No deployment or billing change. |
+| R2-01 | Fresh authenticated read-only GET `/accounts/{account_id}/r2/buckets` | Account selected by Cloudflare session | BLOCKED: HTTP 403, error 10042, “Please enable R2 through the Cloudflare Dashboard.” No checkout, activation, subscription or bucket creation. |
+| DB-01 | D1 Studio read-only table inventory | D1 `e2a1fd81-2709-42ca-8142-9fd69b2477c6` | PASS for schema accessibility only: 21 tables; no writes. Authenticated tenant-isolation and cross-session application round-trip remain NOT TESTED. |
+| CF-ARCH-01 | Fresh deployed Worker architecture discovery | Worker `reel-gen-api` | PASS for architecture inspection only; diagram displayed. Do not infer complete media API or rendering from a health endpoint. |
+| OPS-02 | Desktop Commander `list_devices` | Anchits-Mac `f7303519-0a02-4ebe-8a3c-204c28c51c0c` | BLOCKED: OFFLINE, last seen about 9 hours before this check. Local HEAD and worktree not freshly inspectable; no sync or destructive operation. |
+| PROD-E2E | Custom-domain authenticated browser E2E and real consented media | `https://reel-gen.anchit-tandon.com`; stale deployment above | NOT TESTED: no authenticated provider import, full generate/edit/download browser flow, real FFprobe/audiovisual inspection or cross-session persistence test. |
+
+Public status checked 2026-12-23: Vercel reports all systems operational; Dec 20 CDN/function and Dec 21 Blob incidents are resolved ([Vercel status](https://vercel.statuspage.io/)). Cloudflare reports no major incidents and two active issues; scheduled Barcelona/Vienna/Vilnius maintenance is listed for Dec 23 ([Cloudflare status](https://www.cloudflarestatus.com/)). Public status does not resolve account-specific Vercel/R2 blockers.
+
+No new application-code defect was reproducibly established. No speculative product patch, merge, deployment, paid activation or destructive Mac synchronization was performed. Release remains NO-GO.
