@@ -34,7 +34,7 @@ export async function GET(request: Request) {
     );
   }
 
-  const state = crypto.randomBytes(16).toString('hex');
+  const state = crypto.randomBytes(32).toString('hex');
   const { codeVerifier, codeChallenge } = generatePkcePair();
   const redirectUri = googleRedirectUri(request);
 

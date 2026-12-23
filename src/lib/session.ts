@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { verifySignedSessionToken } from '@/lib/auth';
 
 export const SESSION_COOKIE = 'reelgen_session';
-export const OAUTH_STATE_COOKIE = 'reelgen_google_state';
+export const OAUTH_STATE_COOKIE = 'oauth_state';
 
 export interface SessionPayload {
   userId: string;
