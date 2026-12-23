@@ -13,9 +13,12 @@ import {
   writeWorkspaceState,
 } from '@/lib/db/cloudflare-store';
 import type { CloudProviderId } from '@/types/reel-gen';
-import { sessionWorkspaceId } from '@/lib/session';
+import { readSession } from '@/lib/session';
 
 export async function POST(request: Request) {
+  const session = readSession(request);
+  if (!session) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+
   try {
     const body = await request.json();
     const providerId = String(body.providerId || '') as CloudProviderId;
@@ -41,7 +44,7 @@ export async function POST(request: Request) {
 
     // S3 / S3-compatible uses server-side IAM credentials directly rather than browser OAuth redirect
     if (providerId === 's3' || providerId === 's3_compatible') {
-      const state = await readWorkspaceState(sessionWorkspaceId(request));
+      const state = await readWorkspaceState(session.workspaceId);
       const connections = state.sourceConnections || [];
       const now = new Date().toISOString();
       const existingIdx = connections.findIndex((c) => c.provider === providerId);
@@ -79,6 +82,8 @@ export async function POST(request: Request) {
       providerId: oauthCfg.providerId as Exclude<CloudProviderId, 's3' | 's3_compatible'>,
       clientId,
       requestUrl: request.url,
+      userId: session.userId,
+      workspaceId: session.workspaceId,
     });
 
     const response = NextResponse.json({
