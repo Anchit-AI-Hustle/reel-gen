@@ -54,9 +54,17 @@ Baseline source: 9f985e3e6b38ab812375178e1739c1a7ddda898e. Production deployment
 | OPS-02 | Local Mac and GitHub synchronization | Device availability, git status and exact SHA, no overwrite | BLOCKED — Mac online and fetch completed; local main is 8 commits behind with a modified tsconfig.tsbuildinfo, so no checkout/pull/reset was attempted. |
 | REL-01 | Full CI, review, production SHA and custom-domain E2E | Exact commit workflow logs, deployment metadata and browser smoke | BLOCKED — CI passes, but Vercel status is Account is blocked; latest production deployment SHA is stale and no browser E2E was run. |
 
+| STOR-STATUS-01 | Status API distinguishes D1 connection, R2 binding presence, and actual R2 operation verification | `tests/cloudflare-status.test.ts`; Worker binding inspection; live R2 object-access test for operational PASS | Exact-head CI PASS on implementation SHA `0d5262a27456f09231bdf7855320d057f9e722d4` via run `50632491173` and traceability-doc SHA `cf3d63a00dc2b1edf0faa90a50bd3362e896e841` via run `50632648930`: each run reported 36 + 26 = 62 tests passed, zero failures/skips; TypeScript and production build PASS. Live R2 object access remains BLOCKED by account activation error 10042. Binding presence alone is not operational verification. |
+
 ### Evidence record template
 
 For each execution append: gate ID; test name; UTC date; tested commit SHA; deployment ID or N/A; fixture/environment; PASS/FAIL/BLOCKED/NOT TESTED; evidence link; observed result; remaining action. Never carry a PASS to another SHA without justified retesting.
+
+### Execution evidence — 2026-12-21
+
+| Gate | Test / environment | Tested SHA | Deployment ID | Result / evidence | Remaining action |
+|---|---|---|---|---|---|
+| OPS-01 | `test -x setup-cloudflare-and-vercel.sh`; `bash -n setup-cloudflare-and-vercel.sh`; direct script invocation on connected macOS | `ca5808f5b909a73fdaa517bd95ea6e8c8057928f` | N/A | BLOCKED (partial checks PASS): executable bit is tracked as `100755`; shell syntax passes. `npm ci`, `npm run typecheck`, `npm test` (36 JS + 23 TS, zero failures/skips), and `npm run build` (21/21 static pages) passed locally. Direct invocation starts but stops at the intended Vercel project identity guard because this isolated worktree has no `.vercel/project.json`. | Link this checkout to the existing Vercel project only after authorized project access is available; rerun non-mutating preflight. R2 activation remains separately blocked by Cloudflare error 10042; no checkout was entered. |
 
 ### Inventory expansion rule
 
