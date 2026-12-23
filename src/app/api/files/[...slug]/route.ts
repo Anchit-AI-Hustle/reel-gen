@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
-import { getDataDir } from '@/lib/db/cloudflare-store';
+import { getDataDir, readWorkspaceState } from '@/lib/db/cloudflare-store';
+import { readSession } from '@/lib/session';
 
 const ALLOWED_BUCKETS = new Set(['uploads', 'references', 'renders', 'thumbnails']);
 
@@ -22,6 +23,8 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ slug: string[] }> }
 ) {
+  const session = readSession(request);
+  if (!session) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   const { slug } = await context.params;
   if (!slug || slug.length !== 2) {
     return NextResponse.json({ error: 'Invalid file path' }, { status: 400 });
@@ -32,6 +35,14 @@ export async function GET(
   }
 
   const fullPath = path.join(getDataDir(), bucket, fileName);
+  const state = await readWorkspaceState(session.workspaceId);
+  const requestedUrl = `/api/files/${bucket}/${fileName}`;
+  const resolvedPath = path.resolve(fullPath);
+  const owned = state.media.some((m) => path.resolve(m.storagePath) === resolvedPath || m.previewUrl === requestedUrl || m.thumbnailUrl === requestedUrl)
+    || state.references.some((r) => path.resolve(r.storagePath) === resolvedPath)
+    || state.projects.some((p) => p.references.some((r) => path.resolve(r.storagePath) === resolvedPath) || (p.latestArtifact && path.resolve(p.latestArtifact.storagePath) === resolvedPath))
+    || state.artifacts.some((a) => path.resolve(a.storagePath) === resolvedPath);
+  if (!owned) return NextResponse.json({ error: 'File not found' }, { status: 404 });
   if (!fs.existsSync(fullPath)) {
     return NextResponse.json({ error: 'File not found' }, { status: 404 });
   }

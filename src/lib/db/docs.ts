@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { isR2BucketBinding } from '@/lib/db/cloudflare-status';
 
 interface D1PreparedLike {
   bind: (...values: unknown[]) => D1PreparedLike;
@@ -68,6 +69,30 @@ export async function getD1(): Promise<D1Like | null> {
 
 export async function hasDurableStore(): Promise<boolean> {
   return (await getD1()) !== null;
+}
+
+
+/**
+ * Detects only whether an R2 binding is available to this Worker request.
+ * This is a configuration check, not proof that object operations succeed.
+ */
+export async function hasR2Store(): Promise<boolean> {
+  const fromWorkerEntry = (
+    globalThis as unknown as { __REELGEN_BINDINGS__?: { MEDIA_BUCKET?: unknown } }
+  ).__REELGEN_BINDINGS__?.MEDIA_BUCKET;
+  if (isR2BucketBinding(fromWorkerEntry)) return true;
+
+  const fromEnv = (process.env as unknown as { MEDIA_BUCKET?: unknown }).MEDIA_BUCKET;
+  if (isR2BucketBinding(fromEnv)) return true;
+
+  try {
+    const ctx = (await getCloudflareContext({ async: true })) as
+      | { env?: { MEDIA_BUCKET?: unknown } }
+      | undefined;
+    return isR2BucketBinding(ctx?.env?.MEDIA_BUCKET);
+  } catch {
+    return false;
+  }
 }
 
 function localDir(): string {
