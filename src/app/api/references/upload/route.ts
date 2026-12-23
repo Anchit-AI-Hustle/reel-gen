@@ -3,12 +3,15 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getHostedUploadBlock } from '@/lib/media/upload-availability';
-import { getDataDir } from '@/lib/db/cloudflare-store';
+import { getDataDir, readWorkspaceState, writeWorkspaceState } from '@/lib/db/cloudflare-store';
+import { readSession } from '@/lib/session';
 import { inferReferenceRoleFromPrompt } from '@/lib/nlp/constraint-parser';
 import { validateReferenceImage } from '@/lib/vision/reference-matcher';
 import type { ReferenceAsset, ReferenceRoleType } from '@/types/reel-gen';
 
 export async function POST(request: Request) {
+  const session = readSession(request);
+  if (!session) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   const unavailable = getHostedUploadBlock();
   if (unavailable) return NextResponse.json(unavailable, { status: 503 });
 
@@ -67,6 +70,9 @@ export async function POST(request: Request) {
       consentConfirmed,
     };
 
+    const state = await readWorkspaceState(session.workspaceId);
+    state.references.unshift(asset);
+    await writeWorkspaceState(state);
     return NextResponse.json({ reference: asset });
   } catch (err) {
     console.error('Reference image upload failed', err);

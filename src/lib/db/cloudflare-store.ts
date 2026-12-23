@@ -8,6 +8,7 @@ import type {
   ProjectRecord,
   RenderArtifactRecord,
   SourceConnectionRecord,
+  ReferenceAsset,
 } from '@/types/reel-gen';
 import { createWorkspaceClaimSignature } from '@/cloudflare/auth';
 import { hasDurableStore, readDoc, writeDoc } from '@/lib/db/docs';
@@ -20,6 +21,7 @@ export interface WorkspaceStoreState {
   artifacts: RenderArtifactRecord[];
   activity: ActivityEventRecord[];
   sourceConnections?: SourceConnectionRecord[];
+  references: ReferenceAsset[];
   settings: {
     workspaceName: string;
     defaultDurationSec: number;
@@ -174,6 +176,7 @@ function createInitialState(workspaceId: string): WorkspaceStoreState {
     jobs: [],
     artifacts: [],
     activity: [],
+    references: [],
     settings: {
       workspaceName: 'Default Studio Workspace',
       defaultDurationSec: 30,
