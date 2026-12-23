@@ -567,3 +567,24 @@ Release remains NO-GO. PR #34 was merged without a submitted review and its merg
 Public status checked 2026-12-23: Cloudflare status reports Workers operational while showing active issues and regional maintenance ([official status](https://cloudflare.statuspage.io/)); Vercel status reports all systems operational and its Dec 20 CDN/function and Dec 21 Blob incidents resolved ([official status](https://vercel.statuspage.io/)). Public platform status does not explain account-specific R2 entitlement or Vercel project authorization.
 
 Release remains NO-GO. PR #35's OAuth correction passed both exact-head and merge-commit CI, but it merged without an independent submitted review. This governance failure is recorded rather than silently treated as approval. No R2 activation, production deployment, D1 write, secret access or destructive operation occurred.
+
+
+## Evidence update — 2026-12-23 22:03 IST (scheduled iteration 11)
+
+| Gate | Test / environment | Exact SHA / run / deployment | Result |
+|---|---|---|---|
+| REPO-01 | GitHub commit metadata and PR search | Main `c8a295c2e11ce51e355831d42846f13c437ab60f` | PASS: current main verified. Search for open PRs returned zero. PR #1 separately fetched and is CLOSED/MERGED at `14d88b3b948f9ab3c95ed08313e2c1bc0ee97d84`. |
+| QA-REG-01 | Fetch of this register from main | Main SHA above | PASS for retrieval. Main register did not contain the prior assistant-reported PR #37 entry. Current GitHub open-PR search returned zero; do not treat PR #37 as existing or its claimed commit as submitted. This update corrects the audit trail. |
+| CI-MAIN-01 | GitHub Actions push run `51334197698`, job `158588801250` | `c8a295c2e11ce51e355831d42846f13c437ab60f` | PASS: job conclusion success; all 27 listed steps completed successfully, including checkout@v6, setup-node@v7 / Node 24, FFmpeg install, setup shell syntax/executable check, D1 migration validation, dependency audit, TypeScript, test command, and Next.js production build. Full job log fetched. This is CI evidence, not live media E2E. |
+| STATUS-01 | GitHub combined status | `c8a295c2e11ce51e355831d42846f13c437ab60f` | FAIL: Vercel context remains failure. |
+| VERCEL-01 | Vercel project and deployment listing | Project `prj_efOs4Q6F6m2pczlNQpQDVeI6iwbM`; latest production `dpl_7AUfkPY3utcf8C382tT2zLDj2a1Z`; deployed SHA `5af14fc0c70e7beaa453362bdc410ec6683323fc` | BLOCKED: project `live=false`; latest listed production is READY but stale relative to main. No deployment exists for current main in the returned list. |
+| CF-ARCH-01 | Cloudflare deployed Worker architecture discovery | Worker `reel-gen-api`, deployment `09511119-35e7-4d88-9d50-eb2a8a5ca822`, version `d559b767-2944-444f-b6b8-631cfdb792b5` | PASS for architecture inventory only: D1 binding found; no R2 binding discovered; logs/traces disabled. This does not prove a full app API or rendering. |
+| DB-01 | D1 Studio read-only table inventory | `reel-gen-db`, `e2a1fd81-2709-42ca-8142-9fd69b2477c6` | PASS for schema inventory only: 21 application tables; rowsWritten=0. Tenant isolation and cross-session application round-trip remain NOT TESTED. |
+| R2-01 | Authenticated read-only GET `/accounts/{account_id}/r2/buckets` | Request Ray ID `a6e8c5a82c796c25-DFW` | BLOCKED: HTTP 403, error 10042, “Please enable R2 through the Cloudflare Dashboard.” No checkout, subscription, bucket creation or paid action. |
+| PR1-REVIEW | PR #1 metadata and comments | PR #1 merge `14d88b3b948f9ab3c95ed08313e2c1bc0ee97d84` | MERGED, but Codex review comment records failed review due usage limits; do not infer independent approval. |
+| PROD-E2E | Authenticated custom-domain flow and real media | `https://reel-gen.anchit-tandon.com` | NOT TESTED: no authorized real provider import, production render, FFprobe/audio-visual inspection, preview/edit or persistent download. |
+| OPS-02 | Local Mac source synchronization | Anchits-Mac | NOT TESTED this run; no fresh local HEAD/worktree evidence. No checkout, pull, reset, clean or overwrite. |
+
+Public status checked 2026-12-23: Cloudflare status page reports no incidents on Dec 23 in its incident history while the current system-status page lists active issues/maintenance; Vercel's official status history shows the Dec 20 CDN/function and Dec 21 Blob incidents resolved. These public provider reports do not explain the account-specific R2 entitlement or Vercel project restriction. Sources: https://cloudflare.statuspage.io/ and https://vercel.statuspage.io/.
+
+No reproducible new application-code defect was established in this run. The previous response's claim that PR #37 had been opened is not supported by current GitHub: the open-PR search returned zero and the main QA register lacked that entry. This record does not claim PR #37 exists. Release remains NO-GO. No production deployment, R2 activation, D1 write, secret access or destructive operation occurred.
