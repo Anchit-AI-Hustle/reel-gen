@@ -13,6 +13,9 @@ function run(args, r2, failTest=false, healthBody='{"ok":true,"service":"reel-ge
   const bin=join(dir,'bin'), log=join(dir,'calls');
   mkdirSync(bin); mkdirSync(join(dir,'.vercel'));
   copyFileSync(source,join(dir,'setup.sh'));
+  mkdirSync(join(dir,'scripts'));
+  copyFileSync(new URL('../scripts/check-worker-health.mjs',import.meta.url),join(dir,'scripts/check-worker-health.mjs'));
+  copyFileSync(new URL('../scripts/worker-health-status.mjs',import.meta.url),join(dir,'scripts/worker-health-status.mjs'));
   writeFileSync(join(dir,'.vercel/project.json'),JSON.stringify({projectId:'prj_efOs4Q6F6m2pczlNQpQDVeI6iwbM',orgId:'team_yC0I2xlKsitxFcfizef9EDQl'}));
   for(const name of ['npm','wrangler','vercel','curl','ffmpeg','ffprobe']) {
    writeFileSync(join(bin,name),`#!/bin/bash

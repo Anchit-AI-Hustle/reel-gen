@@ -119,6 +119,8 @@ export interface OAuthStatePayload {
   providerId: Exclude<CloudProviderId, 's3' | 's3_compatible'>;
   codeVerifier: string;
   redirectUri: string;
+  userId: string;
+  workspaceId: string;
   exp: number;
 }
 
@@ -143,7 +145,7 @@ export function verifyOAuthStateCookie(cookieVal: string): OAuthStatePayload | n
   try {
     const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as OAuthStatePayload;
     if (typeof parsed.exp !== 'number' || parsed.exp < Date.now()) return null;
-    if (!parsed.state || !parsed.providerId || !parsed.codeVerifier || !parsed.redirectUri) return null;
+    if (!parsed.state || !parsed.providerId || !parsed.codeVerifier || !parsed.redirectUri || !parsed.userId || !parsed.workspaceId) return null;
     return parsed;
   } catch {
     return null;
@@ -154,6 +156,8 @@ export function buildOAuthAuthorizationRequest(params: {
   providerId: Exclude<CloudProviderId, 's3' | 's3_compatible'>;
   clientId: string;
   requestUrl?: string;
+  userId: string;
+  workspaceId: string;
 }): {
   authorizeUrl: string;
   statePayload: OAuthStatePayload;
@@ -185,6 +189,8 @@ export function buildOAuthAuthorizationRequest(params: {
     providerId: params.providerId,
     codeVerifier,
     redirectUri,
+    userId: params.userId,
+    workspaceId: params.workspaceId,
     exp: Date.now() + 10 * 60 * 1000,
   };
   const signedStateCookie = signOAuthStateCookie(statePayload);

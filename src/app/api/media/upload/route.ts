@@ -12,8 +12,11 @@ import {
 import { classifyUploadedFile, inferShootMetadata } from '@/lib/media/intake';
 import { generateThumbnail, probeMediaFile } from '@/lib/render/ffmpeg-worker';
 import type { MediaAssetRecord } from '@/types/reel-gen';
+import { readSession } from '@/lib/session';
 
 export async function POST(request: Request) {
+  const session = readSession(request);
+  if (!session) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   const unavailable = getHostedUploadBlock();
   if (unavailable) return NextResponse.json(unavailable, { status: 503 });
 
@@ -27,7 +30,7 @@ export async function POST(request: Request) {
     }
 
     const dataDir = getDataDir();
-    const state = await readWorkspaceState();
+    const state = await readWorkspaceState(session.workspaceId);
     const uploaded: MediaAssetRecord[] = [];
     let deduplicatedCount = 0;
 

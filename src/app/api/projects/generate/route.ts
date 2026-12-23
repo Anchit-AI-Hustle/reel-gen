@@ -10,6 +10,7 @@ import {
 import { parseCreativeInstruction } from '@/lib/nlp/constraint-parser';
 import { analyzeVideoSegments, renderEdlToMp4 } from '@/lib/render/ffmpeg-worker';
 import { buildStoryTimeline } from '@/lib/story/highlight-engine';
+import { readSession } from '@/lib/session';
 import type {
   AspectRatio,
   EditMode,
@@ -20,6 +21,8 @@ import type {
 } from '@/types/reel-gen';
 
 export async function POST(request: Request) {
+  const session = readSession(request);
+  if (!session) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   try {
     const body = await request.json();
     const brief = String(body.brief || '').trim();
@@ -42,7 +45,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Verified reference-subject matching is not available yet. No reel has been generated against these unverified requirements. Use a style reference or wait for validated subject matching.' }, { status: 422 });
     }
 
-    const state = await readWorkspaceState();
+    const state = await readWorkspaceState(session.workspaceId);
     const selectedAssets =
       assetIds.length > 0
         ? state.media.filter((m) => assetIds.includes(m.id))
