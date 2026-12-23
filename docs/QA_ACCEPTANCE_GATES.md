@@ -545,3 +545,25 @@ No reproducible new application-code defect was established. A Cloudflare PR pre
 Public status checked 2026-12-23: Cloudflare reports no major widespread incident and active issues ([official status](https://www.cloudflarestatus.com/)); Vercel status history shows the Dec 20 CDN/function and Dec 21 Blob incidents resolved ([official status](https://vercel.statuspage.io/)). These do not explain account-specific R2 entitlement or Vercel project deployment restrictions.
 
 Release remains NO-GO. PR #34 was merged without a submitted review and its merge-commit CI failed an existing security contract. PR #35 restores the removed session binding on a separate branch; do not merge until its exact-head CI passes and independent review is obtained. No production deployment, paid activation, D1 write, secret access or destructive operation was performed.
+
+
+## Evidence update — 2026-12-23 18:03 IST (scheduled iteration 11)
+
+| Gate | Test / environment | Exact SHA / run / deployment | Result |
+|---|---|---|---|
+| REPO-01 | GitHub default-branch ref and PR #35 metadata | Main HEAD `c01021aa49bbc970da531704b118bcd902822d19`; PR #35 merge commit `c01021aa49bbc970da531704b118bcd902822d19` | PASS for repository reconciliation. PR #35 is CLOSED and MERGED. PR #1 remains merged. |
+| AUTH-FIX-01 | Existing OAuth session/workspace binding regression retained in PR #35 | PR head `dfa8b9de162db79a38f0fa7309ddfe3ebc09b32b`; merge `c01021aa49bbc970da531704b118bcd902822d19` | PASS in source and CI: mismatched session user/workspace is rejected before token exchange. |
+| CI-PR35 | GitHub Actions workflow `51322191546`, job `158547939515` | PR head `dfa8b9de162db79a38f0fa7309ddfe3ebc09b32b` | PASS: 35 tests, zero failures/skips; typecheck and Next.js build passed; 21/21 static pages generated. Job steps 1–13 and cleanup completed. |
+| CI-MERGE-35 | GitHub Actions workflow `51324711381`, job `158556527110` | Merge commit `c01021aa49bbc970da531704b118bcd902822d19` | PASS: 35 tests, zero failures/skips; typecheck and production build passed; 21/21 static pages generated. |
+| REVIEW-35 | GitHub submitted-review API | PR #35 | BLOCKED: zero submitted reviews. PR was merged despite the required independent review gate; do not count review as passed. Codex review bot comment reports code-review failure due usage limits. |
+| CF-PREVIEW-35 | Cloudflare GitHub integration deployment comment | Worker preview deployment `0b1baf93-77c1-4f34-8488-68d54f2a48d5`; preview commit `dfa8b9d` | PASS for preview deployment only; not production app E2E. |
+| CF-ARCH-01 | Deployed Worker architecture discovery | Worker deployment `09511119-35e7-4d88-9d50-eb2a8a5ca822` | PASS for architecture inventory only. D1 binding present; no R2 binding discovered; Worker logs/traces disabled. |
+| DB-01 | D1 Studio read-only schema inventory | `reel-gen-db`, `e2a1fd81-2709-42ca-8142-9fd69b2477c6` | PASS for schema inventory only: 21 application tables, rowsWritten=0. No live tenant isolation or cross-session persistence test. |
+| R2-01 | Authenticated read-only GET `/accounts/{account_id}/r2/buckets` | Cloudflare account; no deployment | BLOCKED: HTTP 403, error 10042, R2 must be enabled in Dashboard. No checkout, subscription or bucket creation. |
+| VERCEL-01 | Vercel project and production deployment list; GitHub combined status on main | Project `prj_efOs4Q6F6m2pczlNQpQDVeI6iwbM`; deployment `dpl_7AUfkPY3utcf8C382tT2zLDj2a1Z`; deployed SHA `5af14fc0c70e7beaa453362bdc410ec6683323fc` | BLOCKED: latest production deployment is READY but stale relative to main; project live=false; main combined status says Vercel `Account is blocked`. |
+| PROD-E2E | Authenticated custom-domain flow and real media | `https://reel-gen.anchit-tandon.com` | NOT TESTED: no real provider import, production render, FFprobe/audio-visual inspection, preview/edit or durable download. |
+| OPS-02 | Local Mac source synchronization | Anchits-Mac | BLOCKED / NOT RECHECKED in this run; no local HEAD or worktree assertion. |
+
+Public status checked 2026-12-23: Cloudflare status reports Workers operational while showing active issues and regional maintenance ([official status](https://cloudflare.statuspage.io/)); Vercel status reports all systems operational and its Dec 20 CDN/function and Dec 21 Blob incidents resolved ([official status](https://vercel.statuspage.io/)). Public platform status does not explain account-specific R2 entitlement or Vercel project authorization.
+
+Release remains NO-GO. PR #35's OAuth correction passed both exact-head and merge-commit CI, but it merged without an independent submitted review. This governance failure is recorded rather than silently treated as approval. No R2 activation, production deployment, D1 write, secret access or destructive operation occurred.
